@@ -9,12 +9,13 @@ import {
 } from "@mui/icons-material";
 import { tokens, type, radius } from "../../theme";
 import { useT } from "../../i18n";
-import { useTestRunState } from "../../contexts";
+import { useProjectState, useTestRunState } from "../../contexts";
 import { buildOverviewService } from "../../services";
 import { BuildOverview as Overview } from "../../types/buildOverview";
 import { RULE_LABEL } from "../ProjectForm/A11yRulesSettings";
 import { StatusPill } from "../StatusPill";
 import { ResultBar } from "./ResultBar";
+import { TransferHint } from "./TransferHint";
 import { DeviceTags } from "../DeviceTags";
 import { EmptyState } from "../EmptyState";
 import {
@@ -625,9 +626,13 @@ export const BuildOverview: React.FunctionComponent<{
   actions: OverviewActions;
 }> = ({ overview, failed, actions }) => {
   const { t } = useT();
+  const { projectList } = useProjectState();
   if (!overview) {
     return failed ? <EmptyState title={t("overview.loadFailed")} /> : null;
   }
+  const mainBranch =
+    projectList.find((project) => project.id === overview.build.projectId)
+      ?.mainBranchName ?? "";
   return (
     <Box
       data-testid="buildOverview"
@@ -641,6 +646,12 @@ export const BuildOverview: React.FunctionComponent<{
       }}
     >
       <OverviewTiles overview={overview} actions={actions} />
+      <TransferHint
+        projectId={overview.build.projectId}
+        branchName={overview.build.branchName}
+        mainBranch={mainBranch}
+        waiting={overview.counts.waiting}
+      />
       {/* the checks take the whole width, so a name is never cut (REQ-047-01) */}
       <Checks
         // another build starts folded again

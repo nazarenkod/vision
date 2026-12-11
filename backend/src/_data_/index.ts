@@ -44,6 +44,8 @@ export const generateBaseline = (baseline?: Partial<Baseline>): Baseline => {
     testRunId: 'testRunId',
     uiTreeName: null,
     userId: 'userId',
+    transferredFromBranch: null,
+    sourceBaselineId: null,
     updatedAt: new Date(),
     createdAt: new Date(),
     ...baseline,

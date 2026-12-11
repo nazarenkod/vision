@@ -7,13 +7,12 @@ import {
   matchesBaselineQuery,
   pageOfSections,
 } from "../_helpers/baselineSections.helper";
-import { useParams } from "react-router-dom";
+import { Link as RouterLink, useParams } from "react-router-dom";
 import { TestVariation } from "../types";
 import { testVariationService } from "../services";
 import {
   Box,
   Button,
-  Collapse,
   Grid,
   Pagination,
   TextField,
@@ -21,13 +20,13 @@ import {
   Typography,
 } from "@mui/material";
 import { MergeType } from "@mui/icons-material";
-import { motion, tokens, type } from "../theme";
+import { transferPageUrl } from "../_helpers/baselineTransfer.helper";
+import { tokens, type } from "../theme";
 import Filters from "../components/Filters";
-import { TestVariationMergeForm } from "../components/TestVariationMergeForm";
 import { useSnackbar } from "notistack";
 import { setHelpSteps, useHelpDispatch } from "../contexts/help.context";
 import {
-  LOCATOR_TEST_VARIATION_MERGE_TOGGLE,
+  LOCATOR_TEST_VARIATION_TRANSFER,
   TEST_VARIATION_LIST_PAGE,
 } from "../constants";
 import { useT } from "../i18n";
@@ -58,8 +57,6 @@ const TestVariationListPage: React.FunctionComponent = () => {
   const [filteredItems, setFilteredItems] = React.useState<TestVariation[]>([]);
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(PAGE_SIZE_OPTIONS[0]);
-  // merging is rare: it waits behind a button (REQ-018-62)
-  const [mergeOpen, setMergeOpen] = React.useState(false);
 
   React.useEffect(() => {
     setHelpSteps(helpDispatch, TEST_VARIATION_LIST_PAGE);
@@ -161,28 +158,21 @@ const TestVariationListPage: React.FunctionComponent = () => {
             {t("baselines.checks", { count: groups.length })}
           </Typography>
           <Box sx={{ flex: 1 }} />
+          {/* the transfer has its own page; a filtered branch is where it starts from (REQ-083-38) */}
           <Button
             variant="outlined"
             startIcon={<MergeType />}
-            onClick={() => setMergeOpen((open) => !open)}
-            aria-expanded={mergeOpen}
-            data-testid="mergeBranchesToggle"
-            id={LOCATOR_TEST_VARIATION_MERGE_TOGGLE}
+            component={RouterLink}
+            to={transferPageUrl(projectId, branchName)}
+            data-testid="transferButton"
+            id={LOCATOR_TEST_VARIATION_TRANSFER}
           >
-            {t("baselines.merge")}
+            {branchName
+              ? t("baselines.transferFrom", { branch: branchName })
+              : t("baselines.transfer")}
           </Button>
         </Box>
         <Grid container direction="column" spacing={2}>
-          <Grid item>
-            <Collapse in={mergeOpen} timeout={motion.slow} unmountOnExit>
-              <TestVariationMergeForm
-                projectId={projectId}
-                items={Array.from(
-                  new Set(testVariations.map((t) => t.branchName)),
-                )}
-              />
-            </Collapse>
-          </Grid>
           <Grid item>
             <Filters
               items={testVariations}

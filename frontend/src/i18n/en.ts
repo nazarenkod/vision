@@ -502,7 +502,6 @@ export const en = {
   // baselines
   "baselines.title": "Baselines",
   "baselines.checks": { one: "{count} check", other: "{count} checks" },
-  "baselines.merge": "Merge branches",
   "baselines.perPage": "Per page",
   "baselines.devices": { one: "{count} device", other: "{count} devices" },
   "baselines.deleteOf": "Delete {device}",
@@ -511,10 +510,6 @@ export const en = {
     "Baselines appear after the first approved check, or none match the filters.",
   "baselines.delete": "Delete",
   "baselines.deleteThis": "Delete this baseline?",
-  "baselines.mergeStarted": "Merge started in build: {id}",
-  "baselines.fromBranch": "From branch",
-  "baselines.toBranch": "To branch",
-  "baselines.mergeSubmit": "Merge",
   "baselines.historyTitle": "Baseline history",
   "baselines.newestFirst": "Baselines, newest first",
   "baselines.current": "Current",
@@ -1162,11 +1157,152 @@ export const en = {
   "tour.variationsTitle":
     "Shows all the historical record of baselines by Name + Branch + OS + Browser + Viewport + Device",
   "tour.variationsProject": "Select the project you want to act on.",
-  "tour.mergeTitle": "Merge from one branch to another",
-  "tour.merge":
-    "Open Merge branches and select the branch from/to which you want to merge the variations.",
-  "tour.filtered":
-    "Only filtered items are displayed/merged to the target branch.",
+  "tour.filtered": "Only filtered baselines are shown.",
+
+  // baseline transfer (083)
+  "baselines.transfer": "Move baselines…",
+  "baselines.transferFrom": "Move from {branch}…",
+  "baselines.transferredFrom": "Moved from {branch}",
+  "transfer.title": "Move baselines between branches",
+  "transfer.from": "From branch",
+  "transfer.to": "To branch",
+  "transfer.pickSource": "Choose the source branch",
+  "transfer.pickTarget": "Choose the target branch",
+  "transfer.search": "Search by branch, author or feature",
+  "transfer.searchTarget": "Another branch: search all of them",
+  "transfer.filterMine": "Mine",
+  "transfer.filterRecent": "Last 30 days",
+  "transfer.groupPending": "Changes not moved · {count}",
+  "transfer.groupOthers": "Moved and other branches",
+  "transfer.showOthers": "Show branches already moved ({count})",
+  "transfer.withoutBaselines": {
+    one: "{count} more branch has no baselines of its own: nothing to move from it.",
+    other:
+      "{count} more branches have no baselines of their own: nothing to move from them.",
+  },
+  "transfer.pendingCount": {
+    one: "{count} baseline",
+    other: "{count} baselines",
+  },
+  "transfer.noBranches": "No branch matches",
+  "transfer.groupMain": "Main",
+  "transfer.mainBranch": "the project's main branch",
+  "transfer.movedInto": {
+    one: "{count} branch moved here",
+    other: "{count} branches moved here",
+  },
+  "transfer.typedBranch": "Use “{branch}”",
+  "transfer.unknownTarget":
+    "The project has no branch “{branch}” yet: baselines of the chosen screens will be created there.",
+  "transfer.sameBranch": "The source and the target branch are the same.",
+  "transfer.chooseBranches": "Choose both branches to see what will move.",
+  "transfer.loadFailed": "Could not load the screens to move",
+  "transfer.state.new": "New",
+  "transfer.state.updated": "Updated",
+  "transfer.state.conflict": "Conflict",
+  "transfer.count.updated": {
+    one: "{count} updated",
+    other: "{count} updated",
+  },
+  "transfer.count.new": { one: "{count} new", other: "{count} new" },
+  "transfer.count.conflict": {
+    one: "{count} conflict",
+    other: "{count} conflicts",
+  },
+  "transfer.count.same": {
+    one: "{count} already the same: hidden",
+    other: "{count} already the same: hidden",
+  },
+  "transfer.conflictsBanner": {
+    one: "{count} conflict: this screen changed in {branch} after the feature started",
+    other:
+      "{count} conflicts: these screens changed in {branch} after the feature started",
+  },
+  "transfer.conflictsHelp":
+    "Choose what to keep for each one or for all at once. The transfer waits until every conflict is decided.",
+  "transfer.forAll": "For all conflicts:",
+  "transfer.takeSource": "Take from {branch}",
+  "transfer.keepTarget": "Keep {branch}",
+  "transfer.compare": "Compare",
+  "transfer.noConflicts":
+    "No conflicts: {branch} has not changed these screens since the feature started, so they all move with one button.",
+  "transfer.col.check": "Check",
+  "transfer.col.device": "Device",
+  "transfer.col.targetNow": "{branch} now",
+  "transfer.col.state": "State",
+  "transfer.col.decision": "Decision",
+  "transfer.why.new": "{branch} has no such screen yet",
+  "transfer.why.updated":
+    "{branch} has not changed it since the feature started",
+  "transfer.why.image": "The picture changed in {branch}",
+  "transfer.why.settings": "Same picture, settings changed in {branch}",
+  "transfer.why.unknownBase":
+    "Which {branch} baseline the feature started from is not known",
+  "transfer.selectAll": "Choose all",
+  "transfer.selectScreen": "Choose {name}",
+  "transfer.selected":
+    "{selected} of {total} screens chosen · settings move with the picture",
+  "transfer.decideMore": {
+    one: "Decide {count} more conflict",
+    other: "Decide {count} more conflicts",
+  },
+  "transfer.submit": "Move {count} into {branch}",
+  "transfer.submitAll": "Move all ({count}) into {branch}",
+  "transfer.progress": "Moving: {done} of {total}",
+  "transfer.empty": "Nothing to move from {from} into {to}",
+  "transfer.emptyHint":
+    "Only screens accepted in the source branch move, and every one of them is already the same in the target.",
+  "transfer.conflict.title": "Conflict {index} of {count}",
+  "transfer.conflict.base": "Common base",
+  "transfer.conflict.baseSub": "The {branch} baseline the feature started from",
+  "transfer.conflict.baseUnknown": "Not known",
+  "transfer.conflict.changedSince": "What changed since the base",
+  "transfer.conflict.picture": "Picture",
+  "transfer.conflict.areas": "Ignore areas",
+  "transfer.conflict.comment": "Comment",
+  "transfer.conflict.changed": "changed",
+  "transfer.conflict.unchanged": "no change",
+  "transfer.conflict.unknown": "not known",
+  "transfer.conflict.takeSourceHelp":
+    "The picture, UI tree and settings of {source}. The change made in {target} is lost.",
+  "transfer.conflict.keepTargetHelp":
+    "The baseline and settings of {target} stay. The feature's change of this screen does not move.",
+  "transfer.conflict.noCombine":
+    "The two changes cannot be combined: after the transfer, run the test in {target} and accept the result.",
+  "transfer.conflict.previous": "Previous",
+  "transfer.conflict.next": "Next",
+  "transfer.conflict.close": "Close",
+  "transfer.done.title": "Transfer finished",
+  "transfer.done.transferred": "moved with all their settings",
+  "transfer.done.kept": "kept as in {branch}, by a decision",
+  "transfer.done.same": "already the same: nothing done",
+  "transfer.done.failed": "could not be moved",
+  "transfer.done.conflicts":
+    "changed meanwhile: not moved, open the transfer again",
+  "transfer.done.reason.missing-file":
+    "The picture of the source baseline is missing. Run the test in {branch} and accept the screen.",
+  "transfer.done.reason.write-failed":
+    "It could not be saved. Try the transfer again.",
+  "transfer.done.reason.not-found":
+    "The screen is no longer in the source branch.",
+  "transfer.done.whatMoved": "What moved with each screen",
+  "transfer.done.part.picture": "picture",
+  "transfer.done.part.uiTree": "UI tree",
+  "transfer.done.part.areas": "ignore areas",
+  "transfer.done.part.comment": "comment",
+  "transfer.done.part.feature": "feature",
+  "transfer.done.toBaselines": "Open the baselines of {branch}",
+  "transfer.done.again": "Move more",
+  "overview.transferHint": {
+    one: "{count} baseline accepted in {branch}",
+    other: "{count} baselines accepted in {branch}",
+  },
+  "overview.transferHintHelp":
+    "Once the feature is merged in git, move them into the working or the release branch with their settings.",
+  "overview.transferHintAction": "Move into {branch}…",
+  "tour.transferTitle": "Move baselines between branches",
+  "tour.transfer":
+    "Move the baselines accepted in a feature branch into develop or main, with their settings. Filter the baselines by a branch to start from it.",
 
   // undo
   "undo.approved": "Approved",

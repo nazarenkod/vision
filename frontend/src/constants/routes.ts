@@ -14,6 +14,8 @@ export const routes = {
   PROJECT_SETTINGS_PAGE: "/projects/:projectId/settings",
   VARIATION_LIST_PAGE: "/variations",
   VARIATION_DETAILS_PAGE: "/variations/details",
+  // moving baselines between branches (083): `/variations/${projectId}/transfer?from=…&to=…`
+  TRANSFER_PAGE: "/variations/:projectId/transfer",
   INSIGHTS_PAGE: "/insights",
   // a project's screens by their UI trees (053): `${SEARCH_PAGE}/${projectId}?q=…`
   SEARCH_PAGE: "/search",

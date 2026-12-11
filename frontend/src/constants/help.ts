@@ -5,8 +5,8 @@ import { Step } from "react-joyride";
 export const LOCATOR_LOGIN_FORM = "loginform-1";
 export const LOCATOR_BUILD_DETAILS = "build-details";
 export const LOCATOR_RESET_FILTER = "reset-filter";
-export const LOCATOR_TEST_VARIATION_SELECT_BRANCH = "select-branch";
-export const LOCATOR_TEST_VARIATION_MERGE_TOGGLE = "merge-branches";
+// the button that opens the transfer of baselines between branches (083)
+export const LOCATOR_TEST_VARIATION_TRANSFER = "transfer-baselines";
 export const LOCATOR_PROJECT_LIST_PAGE_PROJECT_LIST = "projectlist-1";
 // the project switcher of the sidebar (spec 046) serves every project page
 export const LOCATOR_SIDE_NAV_PROJECT = "sidenav-project";
@@ -68,10 +68,9 @@ export const TEST_VARIATION_LIST_PAGE = [
     content: "tour.variationsProject",
   },
   {
-    // the form itself waits behind this button
-    target: `#${LOCATOR_TEST_VARIATION_MERGE_TOGGLE}`,
-    title: "tour.mergeTitle",
-    content: "tour.merge",
+    target: `#${LOCATOR_TEST_VARIATION_TRANSFER}`,
+    title: "tour.transferTitle",
+    content: "tour.transfer",
   },
   {
     target: `#${LOCATOR_TEST_VARIATION_LIST_PAGE_SELECT_RESET_FILTER}`,

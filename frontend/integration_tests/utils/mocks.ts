@@ -1,6 +1,9 @@
 import { Page, Route } from "@playwright/test";
 import type {
   Build,
+  TransferBranches,
+  TransferPreview,
+  TransferResult,
   Project,
   TestRun,
   TestVariation,
@@ -264,12 +267,30 @@ export const mockDeleteTestVariation = async (
 };
 
 // merging starts a build on the target branch and answers with it
-export const mockMergeTestVariations = async (page: Page, build: Build) => {
-  return page.route(
-    (url) => url.pathname === "/test-variations/merge",
-    (route) => route.fulfill({ body: JSON.stringify(build) }),
+// the transfer of baselines between branches (083): its branches, its preview and the transfer
+export const mockTransferBranches = async (
+  page: Page,
+  branches: TransferBranches,
+) =>
+  page.route(
+    (url) => url.pathname === "/test-variations/transfer/branches",
+    (route) => route.fulfill({ body: JSON.stringify(branches) }),
   );
-};
+
+export const mockTransferPreview = async (
+  page: Page,
+  preview: TransferPreview,
+) =>
+  page.route(
+    (url) => url.pathname === "/test-variations/transfer/preview",
+    (route) => route.fulfill({ body: JSON.stringify(preview) }),
+  );
+
+export const mockTransfer = async (page: Page, result: TransferResult) =>
+  page.route(
+    (url) => url.pathname === "/test-variations/transfer",
+    (route) => route.fulfill({ body: JSON.stringify(result) }),
+  );
 
 /** Opens the app in Ukrainian, as if the switch had been set before. */
 export const inUkrainian = (page: Page) =>

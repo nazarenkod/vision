@@ -1,12 +1,9 @@
 import { BaselineUser } from '../shared/dto/baseline.dto';
-import { Injectable, Inject, forwardRef, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { TestVariation, Baseline, Build, TestRun, User } from '@prisma/client';
+import { TestVariation, Baseline, TestRun } from '@prisma/client';
 import { StaticService } from '../static/static.service';
-import { BuildsService } from '../builds/builds.service';
-import { TestRunsService } from '../test-runs/test-runs.service';
 import { CreateTestRequestDto } from '../test-runs/dto/create-test-request.dto';
-import { BuildDto } from '../builds/dto/build.dto';
 import { getTestVariationUniqueData } from '../utils';
 import { TestVariationUpdateDto } from './dto/test-variation-update.dto';
 import { featureToKeep } from './variation-feature';
@@ -21,10 +18,6 @@ export class TestVariationsService {
   constructor(
     private prismaService: PrismaService,
     private staticService: StaticService,
-    @Inject(forwardRef(() => TestRunsService))
-    private testRunsService: TestRunsService,
-    @Inject(forwardRef(() => BuildsService))
-    private buildsService: BuildsService,
     private uiTreeService: UiTreeService
   ) {}
 
@@ -174,7 +167,7 @@ export class TestVariationsService {
         project: { connect: { id: createTestRequestDto.projectId } },
         testRuns: testRunId ? { connect: { id: testRunId } } : undefined,
         branchName: createTestRequestDto.branchName,
-        // a new baseline starts in the feature the test named (068); a merge passes the source's on
+        // a new baseline starts in the feature the test named (068)
         featureName: createTestRequestDto.featureName?.trim() || null,
         ...getTestVariationUniqueData(createTestRequestDto),
       },
@@ -220,61 +213,6 @@ export class TestVariationsService {
         },
       },
     });
-  }
-
-  async merge(projectId: string, fromBranch: string, toBranch: string): Promise<BuildDto> {
-    // create build
-    const build: Build = await this.buildsService.findOrCreate({
-      branchName: toBranch,
-      projectId,
-    });
-
-    // find source branch variations
-    const testVariations: TestVariation[] = await this.prismaService.testVariation.findMany({
-      where: { projectId, branchName: fromBranch },
-    });
-
-    // compare source to destination branch variations
-    for (const sourceBranchTestVariation of testVariations) {
-      const baselineBuffer = await this.staticService.getImageBuffer(sourceBranchTestVariation.baselineName);
-      if (baselineBuffer) {
-        // get destination branch request
-        const createTestRequestDto: CreateTestRequestDto = {
-          ...sourceBranchTestVariation,
-          branchName: toBranch,
-          buildId: build.id,
-          diffTollerancePercent: 0,
-          merge: true,
-          ignoreAreas: JSON.parse(sourceBranchTestVariation.ignoreAreas),
-          featureName: sourceBranchTestVariation.featureName ?? undefined,
-        };
-
-        // get destination branch variation
-        let destintionBranchTestVariation = await this.find({
-          projectId,
-          branchName: toBranch,
-          ...getTestVariationUniqueData(sourceBranchTestVariation),
-        });
-
-        if (destintionBranchTestVariation?.branchName !== toBranch) {
-          destintionBranchTestVariation = await this.create({ createTestRequestDto });
-        } else {
-          // the merged snapshot names the source's feature, as a test's would (068)
-          destintionBranchTestVariation = await this.keepFeature(destintionBranchTestVariation, createTestRequestDto);
-        }
-
-        const testRun = await this.testRunsService.create({
-          testVariation: destintionBranchTestVariation,
-          createTestRequestDto,
-          imageBuffer: baselineBuffer,
-        });
-
-        await this.testRunsService.calculateDiff(projectId, testRun);
-      }
-    }
-
-    // stop build
-    return this.buildsService.update(build.id, { isRunning: false });
   }
 
   async delete(id: string): Promise<TestVariation> {

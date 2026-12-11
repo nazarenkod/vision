@@ -2,17 +2,12 @@ import { expect } from "@playwright/test";
 import { test } from "fixtures";
 import {
   mockDeleteTestVariation,
-  mockGetBuildDetails,
-  mockGetBuilds,
   mockGetProjects,
-  mockGetTestRuns,
   mockGetTestVariations,
   mockImage,
-  mockMergeTestVariations,
   inUkrainian,
 } from "utils/mocks";
 import {
-  TEST_BUILD_PASSED,
   TEST_PROJECT,
   TEST_VARIATION_ONE,
   TEST_VARIATION_TWO,
@@ -79,60 +74,7 @@ test("keeps a variation when the delete is cancelled", async ({
   await expect(listPage.getCard(TEST_VARIATION_TWO.name)).toBeVisible();
 });
 
-test("merges one branch into another", async ({
-  openTestVariationListPage,
-  page,
-}) => {
-  const build = { ...TEST_BUILD_PASSED, id: "mergeBuildId" };
-  await mockMergeTestVariations(page, build);
-  // where the merge leads: the project page on the build it started
-  await mockGetBuilds(page, TEST_PROJECT.id, [build]);
-  await mockGetBuildDetails(page, build);
-  await mockGetTestRuns(page, build.id, []);
-  const listPage = await openTestVariationListPage(TEST_PROJECT.id);
-
-  const [request] = await Promise.all([
-    page.waitForRequest("**/test-variations/merge?**"),
-    listPage.merge(TEST_VARIATION_ONE.branchName, "master"),
-  ]);
-
-  expect(Object.fromEntries(new URL(request.url()).searchParams)).toEqual({
-    projectId: TEST_PROJECT.id,
-    fromBranch: TEST_VARIATION_ONE.branchName,
-    toBranch: "master",
-  });
-  await expect(
-    listPage.notification.message.filter({
-      hasText: `Merge started in build: ${build.id}`,
-    }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(`/${TEST_PROJECT.id}?buildId=${build.id}`);
-});
-
-test("does not merge without a branch to merge from", async ({
-  openTestVariationListPage,
-  page,
-}) => {
-  const merges: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().includes("/test-variations/merge")) {
-      merges.push(request.url());
-    }
-  });
-  const listPage = await openTestVariationListPage(TEST_PROJECT.id);
-  await listPage.mergeToggle.click();
-
-  await listPage.toBranch.fill("master");
-  await listPage.mergeBtn.click();
-
-  await expect(page).toHaveURL(`/variations/${TEST_PROJECT.id}`);
-  expect(merges).toEqual([]);
-});
-
-test("filters with chips and hides merge behind a button", async ({
-  openTestVariationListPage,
-  page,
-}) => {
+test("filters with chips", async ({ openTestVariationListPage, page }) => {
   const other = {
     ...TEST_VARIATION_TWO,
     id: "other-device",
@@ -145,11 +87,6 @@ test("filters with chips and hides merge behind a button", async ({
     other,
   ]);
   const listPage = await openTestVariationListPage(TEST_PROJECT.id);
-
-  // merging is out of the way until asked for
-  await expect(listPage.toBranch).toBeHidden();
-  await listPage.mergeToggle.click();
-  await expect(listPage.toBranch).toBeVisible();
 
   await expect(listPage.cards).toHaveCount(3);
   await page.getByTestId("filtersButton").click();

@@ -92,7 +92,7 @@
 | Групи змін | `frontend/src/components/ChangeGroups.tsx` | згортувані картки, дії в заголовку, портретні мініатюри |
 | Сітка тестів | `frontend/src/components/TestRunList/TestRunGrid.tsx`, `frontend/src/components/TestRunList/TestRunListControls.tsx` | портретні картки за пропорцією знімка; фільтри в рядок |
 | Доступність збірки | `frontend/src/components/A11ySummary.tsx` | плитки, мініатюри з рамками |
-| Еталони | `frontend/src/pages/TestVariationListPage.tsx`, `frontend/src/components/TestVariationList.tsx`, `frontend/src/components/Filters.tsx`, `frontend/src/components/TestVariationMergeForm.tsx` | чипи-фільтри, Merge branches |
+| Еталони | `frontend/src/pages/TestVariationListPage.tsx`, `frontend/src/components/TestVariationList.tsx`, `frontend/src/components/Filters.tsx` | чипи-фільтри; Merge branches замінено переносом еталонів ([083](../083-baseline-transfer-between-branches/spec.md)) |
 | Історія еталона | `frontend/src/pages/TestVariationDetailsPage.tsx`, `frontend/src/components/TestVariationDetails.tsx` | хронологія і пара «цей / попередній» |
 | Insights | `frontend/src/pages/InsightsPage.tsx`, `frontend/src/_helpers/insights.helper.ts` | плитки, `barShare(value, max)` |
 | Профіль | `frontend/src/pages/ProfilePage.tsx`, `frontend/src/components/JiraTokenCard.tsx` | Appearance, API key із Show і Copy, вкладки прикладів |
@@ -230,7 +230,7 @@ Undo на сервері дозволене до 30 s після рішення:
 | REQ-018-53 | `backend/src/projects/settings-conflict.spec.ts › reports settings someone changed after the page was opened` |
 | REQ-018-60 | `frontend/integration_tests/test/testRunGrid.spec.ts › shows phone screenshots as portrait cards` |
 | REQ-018-61 | `frontend/integration_tests/test/projec.spec.ts › shows every change group open, with no fold in its header` |
-| REQ-018-62 | `frontend/integration_tests/test/testVariationList.spec.ts › filters with chips and hides merge behind a button` |
+| REQ-018-62 | `frontend/integration_tests/test/testVariationList.spec.ts › filters with chips` |
 | REQ-018-63 | `frontend/integration_tests/test/testVariationDetails.spec.ts › shows the picked baseline next to the one before` |
 | REQ-018-64 | `frontend/src/_helpers/insights.helper.test.ts › sizes each bar against the largest value of its table` |
 | REQ-018-65 | `frontend/integration_tests/test/roles.spec.ts › account menu shows Users and Backups only to admins` |

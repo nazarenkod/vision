@@ -7,6 +7,7 @@ import PrivateRoute from "./components/PrivateRoute";
 import { routes } from "./constants";
 import ProfilePage from "./pages/ProfilePage";
 import TestVariationListPage from "./pages/TestVariationListPage";
+import BaselineTransferPage from "./pages/BaselineTransferPage";
 import InsightsPage from "./pages/InsightsPage";
 import InspectorPage from "./pages/InspectorPage";
 import BaselineTreesPage from "./pages/BaselineTreesPage";
@@ -74,6 +75,15 @@ function Router() {
       <Route
         path={`${routes.VARIATION_LIST_PAGE}/:projectId`}
         element={<PrivateRoute component={TestVariationListPage} />}
+      />
+      <Route
+        path={routes.TRANSFER_PAGE}
+        element={
+          <PrivateRoute
+            component={BaselineTransferPage}
+            roles={["admin", "editor"]}
+          />
+        }
       />
       <Route
         path={`${routes.SEARCH_PAGE}/:projectId`}

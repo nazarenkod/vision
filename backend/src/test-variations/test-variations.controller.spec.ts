@@ -1,3 +1,4 @@
+import { BaselineTransferService } from './baseline-transfer.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TestVariationsController } from './test-variations.controller';
 import { TestVariationsService } from './test-variations.service';
@@ -11,6 +12,7 @@ describe('TestVariations Controller', () => {
       controllers: [TestVariationsController],
       providers: [
         { provide: TestVariationsService, useValue: {} },
+        { provide: BaselineTransferService, useValue: {} },
         { provide: PrismaService, useValue: {} },
       ],
     }).compile();

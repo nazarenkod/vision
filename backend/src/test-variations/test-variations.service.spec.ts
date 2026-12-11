@@ -419,192 +419,6 @@ describe('TestVariationsService', () => {
     });
   });
 
-  it('merge', async () => {
-    const fromBranch = 'develop';
-    const targetBranch = 'test';
-    const project: Project = TEST_PROJECT;
-    const build: Build = {
-      id: 'a9385fc1-884d-4f9f-915e-40da0e7773d5',
-      ciBuildId: 'ciBuildId',
-      number: null,
-      branchName: targetBranch,
-      status: null,
-      projectId: project.id,
-      updatedAt: new Date(),
-      createdAt: new Date(),
-      userId: null,
-      isRunning: true,
-    };
-    const testVariation: TestVariation = {
-      id: '123',
-      projectId: project.id,
-      name: 'Test name',
-      baselineName: 'baselineName',
-      baselineUiTreeName: null,
-      elementRules: null,
-      featureName: null,
-      os: 'OS',
-      browser: 'browser',
-      viewport: 'viewport',
-      device: 'device',
-      customTags: '',
-      ignoreAreas: '[]',
-      comment: 'some comment',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      branchName: fromBranch,
-    };
-    const testVariationSecond: TestVariation = {
-      id: '123',
-      projectId: project.id,
-      name: 'Test name second',
-      baselineName: 'baselineName',
-      baselineUiTreeName: null,
-      elementRules: null,
-      featureName: null,
-      os: 'OS',
-      browser: 'browser',
-      viewport: 'viewport',
-      device: 'device',
-      customTags: '',
-      ignoreAreas: '[]',
-      comment: 'some comment',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      branchName: fromBranch,
-    };
-    const testVariationNoBaseline: TestVariation = {
-      id: '123',
-      projectId: project.id,
-      name: 'Test name',
-      baselineName: null,
-      baselineUiTreeName: null,
-      elementRules: null,
-      featureName: null,
-      os: 'OS',
-      browser: 'browser',
-      viewport: 'viewport',
-      device: 'device',
-      customTags: '',
-      ignoreAreas: '[]',
-      comment: 'some comment',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      branchName: fromBranch,
-    };
-    const testVariationSourceBranch: TestVariation = {
-      id: '123',
-      projectId: project.id,
-      name: 'Test name',
-      baselineName: 'baselineName',
-      baselineUiTreeName: null,
-      elementRules: null,
-      featureName: null,
-      os: 'OS',
-      browser: 'browser',
-      viewport: 'viewport',
-      device: 'device',
-      customTags: '',
-      ignoreAreas: '[]',
-      comment: 'some comment',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      branchName: fromBranch,
-    };
-    const testVariationTargetBranch: TestVariation = {
-      ...testVariationSourceBranch,
-      branchName: targetBranch,
-    };
-    const buildFindOrCreateMock = jest.fn().mockResolvedValueOnce(build);
-    const variationFindManyMock = jest
-      .fn()
-      .mockResolvedValueOnce([testVariation, testVariationSecond, testVariationNoBaseline]);
-    const image = new PNG({
-      width: 10,
-      height: 10,
-    });
-    const imageBuffer = PNG.sync.write(image);
-    const getImageBufferMock = jest
-      .fn()
-      .mockReturnValueOnce(imageBuffer)
-      .mockReturnValueOnce(imageBuffer)
-      .mockReturnValueOnce(null);
-    const testRunCreateMock = jest.fn();
-    const buildUpdateMock = jest.fn();
-    const testRuncalCulateDiffMock = jest.fn();
-    const service = await initModule({
-      buildFindOrCreateMock,
-      buildUpdateMock,
-      testRunCreateMock,
-      testRuncalCulateDiffMock,
-      variationFindManyMock,
-      getImageBufferMock,
-    });
-    service.find = jest
-      .fn()
-      .mockResolvedValueOnce(testVariationSourceBranch)
-      .mockResolvedValueOnce(testVariationSourceBranch);
-    service.create = jest
-      .fn()
-      .mockResolvedValueOnce(testVariationTargetBranch)
-      .mockResolvedValueOnce(testVariationTargetBranch);
-
-    await service.merge(project.id, fromBranch, targetBranch);
-
-    expect(buildFindOrCreateMock).toHaveBeenCalledWith({
-      branchName: targetBranch,
-      projectId: project.id,
-    });
-    expect(service.find).toHaveBeenNthCalledWith(1, {
-      name: testVariation.name,
-      os: testVariation.os,
-      device: testVariation.device,
-      browser: testVariation.browser,
-      viewport: testVariation.viewport,
-      customTags: testVariation.customTags,
-      branchName: targetBranch,
-      projectId: project.id,
-    });
-    expect(service.find).toHaveBeenNthCalledWith(2, {
-      name: testVariationSecond.name,
-      os: testVariationSecond.os,
-      device: testVariationSecond.device,
-      browser: testVariationSecond.browser,
-      viewport: testVariationSecond.viewport,
-      customTags: testVariationSecond.customTags,
-      branchName: targetBranch,
-      projectId: project.id,
-    });
-    expect(testRunCreateMock).toHaveBeenNthCalledWith(1, {
-      testVariation: testVariationTargetBranch,
-      createTestRequestDto: {
-        ...testVariation,
-        branchName: targetBranch,
-        buildId: build.id,
-        diffTollerancePercent: 0,
-        merge: true,
-        ignoreAreas: JSON.parse(testVariation.ignoreAreas),
-        featureName: undefined,
-      },
-      imageBuffer,
-    });
-    expect(testRunCreateMock).toHaveBeenNthCalledWith(2, {
-      testVariation: testVariationTargetBranch,
-      createTestRequestDto: {
-        ...testVariationSecond,
-        branchName: targetBranch,
-        buildId: build.id,
-        diffTollerancePercent: 0,
-        merge: true,
-        ignoreAreas: JSON.parse(testVariationSecond.ignoreAreas),
-        featureName: undefined,
-      },
-      imageBuffer,
-    });
-    expect(testRunCreateMock).toHaveBeenCalledTimes(2);
-    expect(buildUpdateMock).toHaveBeenCalledWith(build.id, { isRunning: false });
-  });
-
   it('delete', async () => {
     const testRunId = 'test run id';
     const testVariationId = 'test variation id';
@@ -636,6 +450,8 @@ describe('TestVariationsService', () => {
           testRunId: testRunId,
           userId: 'userId',
           uiTreeName: null,
+          transferredFromBranch: null,
+          sourceBaselineId: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         },
@@ -671,6 +487,8 @@ describe('TestVariationsService', () => {
       testRunId: 'test run id 1',
       userId: 'userId',
       uiTreeName: null,
+      transferredFromBranch: null,
+      sourceBaselineId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

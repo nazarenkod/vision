@@ -171,9 +171,16 @@ model Baseline {
   userId          String?
   updatedAt       DateTime      @updatedAt
   createdAt       DateTime      @default(now())
+  // a baseline that came by a transfer between branches (083): the source branch
+  // and the source baseline it was copied from; null for an ordinary approval
+  transferredFromBranch String?
+  sourceBaselineId      String?
   testRun         TestRun?      @relation(fields: [testRunId], references: [id])
   testVariation   TestVariation @relation(fields: [testVariationId], references: [id])
   user            User?         @relation(fields: [userId], references: [id])
+
+  // "already the same" and "branch transferred" look baselines up by their source
+  @@index([sourceBaselineId])
 }
 
 model User {

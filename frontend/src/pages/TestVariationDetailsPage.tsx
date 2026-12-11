@@ -368,6 +368,20 @@ const TestVariationDetailsPage: React.FunctionComponent = () => {
                             {`${baseline.user.firstName} ${baseline.user.lastName} <${baseline.user.email}>`}
                           </Typography>
                         )}
+                        {/* a version moved from another branch says where from (REQ-083-22) */}
+                        {baseline.transferredFromBranch && (
+                          <Typography
+                            data-testid="historyTransferred"
+                            sx={{
+                              fontSize: type.small,
+                              color: tokens.textSecondary,
+                            }}
+                          >
+                            {t("baselines.transferredFrom", {
+                              branch: baseline.transferredFromBranch,
+                            })}
+                          </Typography>
+                        )}
                       </ButtonBase>
                       {baseline.testRun && (
                         <MuiLink

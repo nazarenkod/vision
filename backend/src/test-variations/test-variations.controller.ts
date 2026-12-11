@@ -1,22 +1,24 @@
-import { Controller, ParseUUIDPipe, Get, UseGuards, Param, Query, Delete } from '@nestjs/common';
+import { Body, Controller, ParseUUIDPipe, Get, Post, UseGuards, Param, Query, Delete } from '@nestjs/common';
 import { ApiTags, ApiParam, ApiBearerAuth, ApiQuery, ApiOkResponse } from '@nestjs/swagger';
 import { TestVariationsService } from './test-variations.service';
-import { Role } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { PrismaService } from '../prisma/prisma.service';
-import { BuildDto } from '../builds/dto/build.dto';
 import { RoleGuard } from '../auth/guards/role.guard';
 import { Roles } from '../shared/roles.decorator';
-import { MergeParams } from './types';
+import { TransferDto, TransferPreviewParams } from './dto/baseline-transfer.dto';
+import { BaselineTransferService } from './baseline-transfer.service';
+import { CurrentUser } from '../shared/current-user.decorator';
 import { BaseTestVariationDto } from './dto/base-test-variation.dto';
 import { TestVariationDto } from './dto/test-variation.dto';
-import { ProjectFrom, inParam, inQuery } from '../projects/project-access';
+import { ProjectFrom, inBody, inParam, inQuery } from '../projects/project-access';
 
 @ApiTags('test-variations')
 @Controller('test-variations')
 export class TestVariationsController {
   constructor(
     private testVariations: TestVariationsService,
+    private baselineTransfer: BaselineTransferService,
     private prismaService: PrismaService
   ) {}
 
@@ -55,17 +57,35 @@ export class TestVariationsController {
   }
 
   @ProjectFrom(inQuery('projectId', 'project'))
-  @Get('merge/')
+  @Get('transfer/branches')
+  @ApiQuery({ name: 'projectId', required: true })
+  @ApiOkResponse({ description: 'Branches to transfer baselines from and into (083)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  transferBranches(@Query('projectId', new ParseUUIDPipe()) projectId: string) {
+    return this.baselineTransfer.branches(projectId);
+  }
+
+  @ProjectFrom(inQuery('projectId', 'project'))
+  @Get('transfer/preview')
   @ApiQuery({ name: 'projectId', required: true })
   @ApiQuery({ name: 'fromBranch', required: true })
   @ApiQuery({ name: 'toBranch', required: true })
-  @ApiOkResponse({ type: BuildDto })
+  @ApiOkResponse({ description: 'Screens of the source branch and what a transfer would do to each (083)' })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  transferPreview(@Query() params: TransferPreviewParams) {
+    return this.baselineTransfer.preview(params.projectId, params.fromBranch, params.toBranch);
+  }
+
+  @ProjectFrom(inBody('projectId', 'project'))
+  @Post('transfer')
+  @ApiOkResponse({ description: 'Screens transferred, skipped as conflicts and failed (083)' })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RoleGuard)
   @Roles(Role.admin, Role.editor)
-  merge(@Query() params: MergeParams): Promise<BuildDto> {
-    const { projectId, fromBranch, toBranch } = params;
-    return this.testVariations.merge(projectId, fromBranch, toBranch);
+  transfer(@CurrentUser() user: User, @Body() dto: TransferDto) {
+    return this.baselineTransfer.transfer(dto.projectId, user?.id, dto);
   }
 
   @ProjectFrom(inParam('id', 'variation'))

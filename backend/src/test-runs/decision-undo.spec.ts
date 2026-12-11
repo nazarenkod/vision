@@ -131,7 +131,7 @@ function setup() {
   };
   const eventsGateway: any = { testRunUpdated: jest.fn() };
   const uiTreeService: any = {};
-  const variations = new TestVariationsService(db, staticService, undefined as any, undefined as any, uiTreeService);
+  const variations = new TestVariationsService(db, staticService, uiTreeService);
   const runs = new TestRunsService(
     variations,
     db,
@@ -192,6 +192,15 @@ function setup() {
 }
 
 describe('decision undo', () => {
+  // merge builds made before 083 stay in the project and are approved as they were (REQ-083-28)
+  it('approves a run of an old merge build into the branch it was compared with', async () => {
+    const { db, service, run } = setup();
+    run('merged', 'feature/pay');
+    await service.approve(['merged'], true, 'anna');
+    expect(db.tables().testVariation).toHaveLength(1);
+    expect(db.tables().baseline.filter((b: Row) => b.testVariationId === 'main-variation')).toHaveLength(2);
+  });
+
   it('restores status and baseline as they were before approve', async () => {
     const { db, service, staticService, eventsGateway, run } = setup();
     run('on-main', 'main');

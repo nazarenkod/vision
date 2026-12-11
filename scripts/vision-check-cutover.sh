@@ -15,7 +15,7 @@ vision_guard
 
 POSTGRES_USER="${POSTGRES_USER:-postgres}"
 POSTGRES_DB="${POSTGRES_DB:-vision}"
-API_URL="${DEMO_API_URL:-http://localhost:${DEMO_API_PORT:-14200}}"
+API_URL="${DEMO_API_URL:-http://localhost:${DEMO_API_PORT:-4200}}"
 
 PG="$(vision_container postgres)"
 [ -n "$PG" ] || vision_die "Vision's Postgres is not running: start Vision first (./scripts/vision.sh up -d)."

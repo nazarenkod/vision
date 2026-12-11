@@ -63,7 +63,10 @@ export const ConflictDialog: React.FunctionComponent<Props> = ({
     {
       title: t("transfer.conflict.base"),
       sub: screen.base
-        ? t("transfer.conflict.baseSub", { branch: screen.base.branchName })
+        ? t("transfer.conflict.baseSub", {
+            branch: screen.base.branchName,
+            source: fromBranch,
+          })
         : t("transfer.conflict.baseUnknown"),
       picture: screen.base?.baselineName,
       changes: null,
@@ -278,7 +281,10 @@ export const ConflictDialog: React.FunctionComponent<Props> = ({
               [
                 "target",
                 t("transfer.keepTarget", { branch: toBranch }),
-                t("transfer.conflict.keepTargetHelp", { target: toBranch }),
+                t("transfer.conflict.keepTargetHelp", {
+                  target: toBranch,
+                  source: fromBranch,
+                }),
               ],
             ] as const
           ).map(([value, title, help]) => (

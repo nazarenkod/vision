@@ -357,6 +357,7 @@ const BaselineTransferPage: React.FunctionComponent = () => {
               {t("transfer.conflictsBanner", {
                 count: conflicts.length,
                 branch: toBranch,
+                source: fromBranch,
               })}
             </Typography>
             <Typography sx={{ fontSize: type.small }}>
@@ -365,7 +366,10 @@ const BaselineTransferPage: React.FunctionComponent = () => {
           </Alert>
         ) : (
           <Alert severity="success" data-testid="transferNoConflicts">
-            {t("transfer.noConflicts", { branch: toBranch })}
+            {t("transfer.noConflicts", {
+              branch: toBranch,
+              source: fromBranch,
+            })}
           </Alert>
         )}
         <Box
@@ -613,7 +617,7 @@ const ScreenRow: React.FunctionComponent<{
             color: conflict ? tokens.status.failed.fg : tokens.textSecondary,
           }}
         >
-          {t(whyKey(screen), { branch: toBranch })}
+          {t(whyKey(screen), { branch: toBranch, source: fromBranch })}
         </Typography>
         {conflict && (
           <Box sx={{ display: "flex", gap: 1, mt: 0.75, alignItems: "center" }}>

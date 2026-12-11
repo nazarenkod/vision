@@ -1269,11 +1269,11 @@ export const uk: Messages = {
   },
   "transfer.typedBranch": "Використати «{branch}»",
   "transfer.unknownTarget":
-    "У проєкті ще немає гілки «{branch}»: еталони вибраних екранів буде створено в ній.",
+    "У проєкті ще немає гілки «{branch}»: еталони вибраних перевірок буде створено в ній.",
   "transfer.sameBranch": "Гілка-джерело й цільова гілка однакові.",
   "transfer.chooseBranches":
     "Оберіть обидві гілки, щоб побачити, що перенесеться.",
-  "transfer.loadFailed": "Не вдалося завантажити екрани для переносу",
+  "transfer.loadFailed": "Не вдалося завантажити перевірки для переносу",
   "transfer.state.new": "Новий",
   "transfer.state.updated": "Оновлений",
   "transfer.state.conflict": "Конфлікт",
@@ -1302,11 +1302,11 @@ export const uk: Messages = {
     other: "{count} вже такого самого — приховано",
   },
   "transfer.conflictsBanner": {
-    one: "{count} конфлікт: у {branch} цей екран змінився після початку фічі",
-    few: "{count} конфлікти: у {branch} ці екрани змінились після початку фічі",
-    many: "{count} конфліктів: у {branch} ці екрани змінились після початку фічі",
+    one: "{count} конфлікт: у {branch} ця перевірка змінилась після початку фічі",
+    few: "{count} конфлікти: у {branch} ці перевірки змінились після початку фічі",
+    many: "{count} конфліктів: у {branch} ці перевірки змінились після початку фічі",
     other:
-      "{count} конфлікту: у {branch} ці екрани змінились після початку фічі",
+      "{count} конфлікту: у {branch} ці перевірки змінились після початку фічі",
   },
   "transfer.conflictsHelp":
     "Оберіть, що лишити, для кожного або одразу для всіх. Без рішення перенос не почнеться.",
@@ -1315,13 +1315,13 @@ export const uk: Messages = {
   "transfer.keepTarget": "Лишити {branch}",
   "transfer.compare": "Порівняти",
   "transfer.noConflicts":
-    "Конфліктів немає: {branch} не змінював ці екрани з початку фічі, тож усе переноситься однією кнопкою.",
+    "Конфліктів немає: {branch} не змінював ці перевірки з початку фічі, тож усе переноситься однією кнопкою.",
   "transfer.col.check": "Перевірка",
   "transfer.col.device": "Пристрій",
   "transfer.col.targetNow": "{branch} зараз",
   "transfer.col.state": "Стан",
   "transfer.col.decision": "Рішення",
-  "transfer.why.new": "У {branch} такого екрана ще немає",
+  "transfer.why.new": "У {branch} такої перевірки ще немає",
   "transfer.why.updated": "{branch} не змінювався з початку фічі",
   "transfer.why.image": "У {branch} змінено картинку",
   "transfer.why.settings": "Картинка та сама, у {branch} змінено налаштування",
@@ -1330,7 +1330,7 @@ export const uk: Messages = {
   "transfer.selectAll": "Вибрати всі",
   "transfer.selectScreen": "Вибрати {name}",
   "transfer.selected":
-    "Вибрано {selected} з {total} екранів · налаштування переносяться разом з картинкою",
+    "Вибрано {selected} з {total} перевірок · налаштування переносяться разом з картинкою",
   "transfer.decideMore": {
     one: "Вирішіть ще {count} конфлікт",
     few: "Вирішіть ще {count} конфлікти",
@@ -1342,7 +1342,7 @@ export const uk: Messages = {
   "transfer.progress": "Переношу: {done} з {total}",
   "transfer.empty": "З {from} у {to} переносити нічого",
   "transfer.emptyHint":
-    "Переносяться лише екрани, прийняті в гілці-джерелі, і кожен із них у цільовій гілці вже такий самий.",
+    "Переносяться лише перевірки, прийняті в гілці-джерелі, і кожна з них у цільовій гілці вже така сама.",
   "transfer.conflict.title": "Конфлікт {index} з {count}",
   "transfer.conflict.base": "Спільна основа",
   "transfer.conflict.baseSub": "Еталон {branch}, з якого фіча почала зміну",
@@ -1357,7 +1357,7 @@ export const uk: Messages = {
   "transfer.conflict.takeSourceHelp":
     "Картинка, UI-дерево й налаштування {source}. Зміна, зроблена в {target}, зникне.",
   "transfer.conflict.keepTargetHelp":
-    "Еталон і налаштування {target} не зміняться. Зміна фічі для цього екрана не перенесеться.",
+    "Еталон і налаштування {target} не зміняться. Зміна фічі для цієї перевірки не перенесеться.",
   "transfer.conflict.noCombine":
     "Об’єднати обидві зміни не можна: після переносу прожени тест у {target} і прийми результат.",
   "transfer.conflict.previous": "Попередній",
@@ -1371,11 +1371,11 @@ export const uk: Messages = {
   "transfer.done.conflicts":
     "змінились тим часом — не перенесено, відкрий перенос ще раз",
   "transfer.done.reason.missing-file":
-    "Немає файлу картинки еталона в гілці-джерелі. Прожени тест у {branch} і прийми екран.",
+    "Немає файлу картинки еталона в гілці-джерелі. Прожени тест у {branch} і прийми перевірку.",
   "transfer.done.reason.write-failed":
     "Не вдалося зберегти. Спробуй перенести ще раз.",
-  "transfer.done.reason.not-found": "Цього екрана вже немає в гілці-джерелі.",
-  "transfer.done.whatMoved": "Що перенесено для кожного екрана",
+  "transfer.done.reason.not-found": "Цієї перевірки вже немає в гілці-джерелі.",
+  "transfer.done.whatMoved": "Що перенесено для кожної перевірки",
   "transfer.done.part.picture": "картинка",
   "transfer.done.part.uiTree": "UI-дерево",
   "transfer.done.part.areas": "зони ігнорування",

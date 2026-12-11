@@ -47,7 +47,7 @@ cp .env.demo.example .env.demo     # задайте JWT_SECRET, VISION_SECRET_KE
 ./scripts/vision.sh up -d --build
 ```
 
-Відкрийте http://localhost:18080 і увійдіть як `admin@vision.local` з паролем із `DEFAULT_USER_PASSWORD`
+Відкрийте http://localhost:8080 і увійдіть як `admin@vision.local` з паролем із `DEFAULT_USER_PASSWORD`
 (щонайменше 12 символів; без нього перший адміністратор не створюється).
 Повне розгортання — у [DEPLOY.md](DEPLOY.md).
 

@@ -39,7 +39,7 @@ Gradle: `implementation 'ua.vision:vision-sdk:1.0.0'` з `mavenLocal()`. У Nexu
 
 ```json
 {
-  "apiUrl": "http://localhost:14200",
+  "apiUrl": "http://localhost:4200",
   "apiKey": "YOUR_API_KEY",
   "project": "Mobile Shop",
   "branchName": "develop"

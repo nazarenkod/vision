@@ -7,7 +7,7 @@ and sends each pair as a test run, so the accessibility checks and the
 element-level diff can be shown without a device at hand.
 
     ./scripts/upload-uitree-samples.py samples/ --project "Mobile app" \
-        --api http://localhost:14200 --api-key KEY --device "Pixel 7" --density 420
+        --api http://localhost:4200 --api-key KEY --device "Pixel 7" --density 420
 """
 import argparse
 import base64
@@ -38,7 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=pathlib.Path)
     parser.add_argument("--project", required=True, help="project name or id")
-    parser.add_argument("--api", default="http://localhost:14200")
+    parser.add_argument("--api", default="http://localhost:4200")
     parser.add_argument("--api-key", required=True)
     parser.add_argument("--branch", default="master")
     parser.add_argument("--device", default="")

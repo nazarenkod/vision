@@ -8,10 +8,10 @@
 
 ```mermaid
 flowchart LR
-  Browser["Браузер QA"] -->|HTTPS 443 → 18080| UI["ui\nnginx, статичний React"]
-  Browser -->|HTTPS 443 → 14200\nREST + WebSocket| API["api\nNode 24, NestJS"]
-  CI["CI / автотести\nJava SDK, Playwright SDK"] -->|HTTPS → 14200| API
-  CLI["vision.py\nCLI / MCP"] -->|HTTPS → 14200| API
+  Browser["Браузер QA"] -->|HTTPS 443 → 8080| UI["ui\nnginx, статичний React"]
+  Browser -->|HTTPS 443 → 4200\nREST + WebSocket| API["api\nNode 24, NestJS"]
+  CI["CI / автотести\nJava SDK, Playwright SDK"] -->|HTTPS → 4200| API
+  CLI["vision.py\nCLI / MCP"] -->|HTTPS → 4200| API
   API --> PG[("postgres 16\nлише всередині docker-мережі")]
   API --> FS[("demo-data/imageUploads\nзнімки, UI-дерева, звіти")]
   MIG["migration\nодноразово при старті"] --> PG
@@ -52,8 +52,8 @@ flowchart LR
 
 | Звідки | Куди | Порт | Навіщо |
 |---|---|---|---|
-| Робочі місця QA | `ui` | 18080 (або 443 на проксі) | інтерфейс |
-| Робочі місця QA, CI, мобільні ферми | `api` | 14200 (або 443 на проксі) | API, WebSocket `/socket.io`, знімки |
+| Робочі місця QA | `ui` | 8080 (або 443 на проксі) | інтерфейс |
+| Робочі місця QA, CI, мобільні ферми | `api` | 4200 (або 443 на проксі) | API, WebSocket `/socket.io`, знімки |
 | Адміністратор | сервер | 22 | SSH для обслуговування |
 
 Vision сам слухає HTTP. **Для робочої установки — TLS на зворотному проксі** (nginx, F5, HAProxy) перед обома

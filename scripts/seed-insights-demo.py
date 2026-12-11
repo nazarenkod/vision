@@ -301,7 +301,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--email", required=True, help="an admin or editor of Vision")
     parser.add_argument("--project", default="Insights demo")
-    parser.add_argument("--api", default=os.environ.get("DEMO_API_URL", "http://localhost:14200"))
+    parser.add_argument("--api", default=os.environ.get("DEMO_API_URL", "http://localhost:4200"))
     parser.add_argument("--no-backdate", action="store_true", help="leave every date as now (no stale baselines)")
     parser.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     args = parser.parse_args()
@@ -328,7 +328,7 @@ def main():
     project, builds = seed(api, args.project)
     if not args.no_backdate:
         backdate(project["id"], builds)
-    ui = args.api.replace(os.environ.get("DEMO_API_PORT", "14200"), os.environ.get("DEMO_UI_PORT", "18080"))
+    ui = args.api.replace(os.environ.get("DEMO_API_PORT", "4200"), os.environ.get("DEMO_UI_PORT", "8080"))
     print(f"Done: {ui.rstrip('/')}/insights/{project['id']}")
 
 

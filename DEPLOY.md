@@ -66,14 +66,14 @@ Vision ставиться на ту саму машину, що й робочи�
   запускати копіювання не в пік.
 - **У режимі `link`** файли, які прод видалить під час свого очищення, і далі займають місце,
   поки на них посилається Vision. Скрипт копіювання можна запускати знову, щоб оновити дані.
-- **Ніколи не вказуйте** в `DEMO_*` і `POSTGRES_*` порти, базу чи папки проду.
+- **Ніколи не вказуйте** в `DEMO_*` і `POSTGRES_*` базу чи папки проду.
 
 ## 1. Що потрібно
 
 - Docker із Compose v2 (`docker compose version`), git, bash, rsync.
 - Місце на диску: близько 6 ГБ під образи, плюс 2× розмір бази, плюс розмір картинок (у режимі
   `copy`). Скрипти порахують самі.
-- Вільні порти: 18080 (UI), 14200 (API); Postgres назовні не публікується. Змінюються в
+- Вільні порти: 8080 (UI), 4200 (API); Postgres назовні не публікується. Змінюються в
   `.env.demo`.
 - Назва Docker-контейнера з базою проду (`docker ps`) або рядок підключення до неї.
 - Папка картинок проду: те, що змонтовано в його API як `/imageUploads`. Якщо прод зберігає
@@ -111,8 +111,8 @@ cp .env.demo.example .env.demo
 | `VISION_SECRET_KEY` | довгий випадковий ключ (`openssl rand -base64 32`), **зберігати назавжди**: ним зашифровано токени Jira і ключі Gemini в базі. Без нього API не стартує; новий ключ — усі вводять токени заново ([044](docs/specs/044-secrets-at-rest/spec.md)). Ті самі вимоги, що й до `JWT_SECRET` ([051](docs/specs/051-security-quick-fixes/spec.md)) |
 | `VISION_JIRA_HOSTS` | хости Jira через кому, куди можна надсилати особисті токени, наприклад `jira.example.com`: токен іде лише по `https` на стандартний порт і не йде за переадресацією. Jira на іншому порту або по `http` — запис зі схемою й портом, наприклад `https://jira.example.com:8443` ([051](docs/specs/051-security-quick-fixes/spec.md)). Порожньо — Vision у Jira не ходить, а адресу Jira в проєкті не зберегти |
 | `DEFAULT_USER_PASSWORD` | пароль першого адміністратора (`DEFAULT_USER_EMAIL`, типово `admin@vision.local`), щонайменше 12 символів. Потрібен лише порожній базі: копія проду приходить зі своїми адмінами. Типового пароля немає: без нього міграція зупиняється й API не стартує ([082](docs/specs/082-fortify-readiness/spec.md)) |
-| `DEMO_UI_URL` | адреса UI так, як її бачить браузер, наприклад `http://vision-host:18080` |
-| `DEMO_API_URL` | адреса API так, як її бачать браузер і автотести, наприклад `http://vision-host:14200` |
+| `DEMO_UI_URL` | адреса UI так, як її бачить браузер, наприклад `http://vision-host:8080` |
+| `DEMO_API_URL` | адреса API так, як її бачать браузер і автотести, наприклад `http://vision-host:4200` |
 | `PROD_PG_CONTAINER` | назва контейнера Postgres проду, **або** |
 | `PROD_DATABASE_URL` | рядок підключення до бази проду |
 | `PROD_DB_NAME` | назва бази VRT у цьому контейнері, якщо це не його `POSTGRES_DB`. Дивіться `DATABASE_URL` API проду: назва бази — після останнього `/`. Порожньо — `POSTGRES_DB` |
@@ -164,7 +164,7 @@ cp .env.demo.example .env.demo
 Має бути: `migration` — **Exited (0)**, а `api`, `ui` і `postgres` — **Up**.
 
 ```bash
-curl -s http://localhost:14200/health
+curl -s http://localhost:4200/health
 ```
 
 Відповідь `{"status":"ok",...}`. У лозі міграцій наприкінці має бути `All migrations have been
@@ -440,7 +440,7 @@ cd sdk-playwright && npm ci && npm run build && npm pack   # → vision-sdk-play
 Адреса й ключ задаються змінними оточення, код для цього змінювати не треба:
 
 ```bash
-export VISION_APIURL=http://vision-host:14200
+export VISION_APIURL=http://vision-host:4200
 ```
 
 ```bash
@@ -530,11 +530,11 @@ TestRunException: {"path":"/test-runs","name":"UnprocessableEntityException","me
 У Vision: меню «?» → **Manual checks (CLI)**. Там три готові команди з ключем користувача:
 
 ```bash
-curl -fsSLO http://vision-host:18080/cli/vision.py
+curl -fsSLO http://vision-host:8080/cli/vision.py
 ```
 
 ```bash
-python3 vision.py config --api http://vision-host:14200 --key КЛЮЧ --project "Mobile app"
+python3 vision.py config --api http://vision-host:4200 --key КЛЮЧ --project "Mobile app"
 ```
 
 ```bash

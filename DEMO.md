@@ -106,7 +106,7 @@ VRT: `PROD_PG_CONTAINER` (або `PROD_DATABASE_URL`) і `PROD_IMAGES_DIR`. Да
 Замість `docker compose` завжди `./scripts/vision.sh`: він закріплює назву проєкту й не чіпає
 контейнери, що не належать Vision (DEPLOY.md, розділ 0).
 
-Інтерфейс — на `DEMO_UI_PORT` (типово 18080), API — на `DEMO_API_PORT` (14200). Користувачі
+Інтерфейс — на `DEMO_UI_PORT` (типово 8080), API — на `DEMO_API_PORT` (4200). Користувачі
 робочого VRT працюють і в копії; API-ключі кожен створює заново. Нічне прибирання гілок у демо вимкнене.
 
 Робочий VRT має бути версії 5.x або новішої (скрипт перевіряє це сам).
@@ -148,7 +148,7 @@ Java/Kotlin з Appium і Selenide: додайте `.uiTree(WebDriverRunner.getWe
 Без пристрою — завантажте пари PNG + XML, експортовані з Appium Inspector:
 
 ```bash
-./scripts/upload-uitree-samples.py samples/ --project "Mobile app" --api http://localhost:14200 --api-key KEY --device "Pixel 7" --density 420
+./scripts/upload-uitree-samples.py samples/ --project "Mobile app" --api http://localhost:4200 --api-key KEY --device "Pixel 7" --density 420
 ```
 
 Щоб заповнити всі блоки Insights в окремому проєкті «Insights demo» (застарілі еталони, нестабільні

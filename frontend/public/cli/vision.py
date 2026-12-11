@@ -511,7 +511,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command")
 
     config = commands.add_parser("config", help="save the API URL, key and project")
-    config.add_argument("--api", help="Vision API URL, e.g. http://vision:14200")
+    config.add_argument("--api", help="Vision API URL, e.g. http://vision:4200")
     config.add_argument("--key", help="your API key (profile page in Vision)")
     config.add_argument("--project", help="project name or id")
     config.add_argument("--branch", help=f"branch to check against (default {DEFAULT_BRANCH})")

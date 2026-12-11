@@ -14,7 +14,7 @@
 | Дія | Команда |
 |---|---|
 | Стан контейнерів | `./scripts/vision.sh ps -a` — `api`, `ui`, `postgres` у `Up`, `migration` — `Exited (0)` |
-| Здоров'я API | `curl -s http://localhost:14200/health` → `{"status":"ok",…}` (перевіряє й базу) |
+| Здоров'я API | `curl -s http://localhost:4200/health` → `{"status":"ok",…}` (перевіряє й базу) |
 | Логи | `./scripts/vision.sh logs --tail 200 api` (також `ui`, `migration`, `postgres`) |
 | Зупинити / запустити | `./scripts/vision.sh stop` / `./scripts/vision.sh up -d` |
 | Перезапустити API | `./scripts/vision.sh restart api` |

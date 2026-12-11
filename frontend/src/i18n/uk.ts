@@ -1269,11 +1269,11 @@ export const uk: Messages = {
   },
   "transfer.typedBranch": "Використати «{branch}»",
   "transfer.unknownTarget":
-    "У проєкті ще немає гілки «{branch}»: еталони вибраних перевірок буде створено в ній.",
+    "У проєкті ще немає гілки «{branch}»: вибрані еталони буде створено в ній.",
   "transfer.sameBranch": "Гілка-джерело й цільова гілка однакові.",
   "transfer.chooseBranches":
     "Оберіть обидві гілки, щоб побачити, що перенесеться.",
-  "transfer.loadFailed": "Не вдалося завантажити перевірки для переносу",
+  "transfer.loadFailed": "Не вдалося завантажити еталони для переносу",
   "transfer.state.new": "Новий",
   "transfer.state.updated": "Оновлений",
   "transfer.state.conflict": "Конфлікт",
@@ -1302,11 +1302,11 @@ export const uk: Messages = {
     other: "{count} вже такого самого — приховано",
   },
   "transfer.conflictsBanner": {
-    one: "{count} конфлікт: у {branch} ця перевірка змінилась після початку фічі",
-    few: "{count} конфлікти: у {branch} ці перевірки змінились після початку фічі",
-    many: "{count} конфліктів: у {branch} ці перевірки змінились після початку фічі",
+    one: "{count} конфлікт: еталон у {branch} змінили після того, як гілка {source} узяла його за основу",
+    few: "{count} конфлікти: еталони в {branch} змінили після того, як гілка {source} узяла їх за основу",
+    many: "{count} конфліктів: еталони в {branch} змінили після того, як гілка {source} узяла їх за основу",
     other:
-      "{count} конфлікту: у {branch} ці перевірки змінились після початку фічі",
+      "{count} конфлікту: еталони в {branch} змінили після того, як гілка {source} узяла їх за основу",
   },
   "transfer.conflictsHelp":
     "Оберіть, що лишити, для кожного або одразу для всіх. Без рішення перенос не почнеться.",
@@ -1315,22 +1315,23 @@ export const uk: Messages = {
   "transfer.keepTarget": "Лишити {branch}",
   "transfer.compare": "Порівняти",
   "transfer.noConflicts":
-    "Конфліктів немає: {branch} не змінював ці перевірки з початку фічі, тож усе переноситься однією кнопкою.",
-  "transfer.col.check": "Перевірка",
+    "Конфліктів немає: відколи гілка {source} узяла еталони {branch} за основу, у {branch} їх не змінювали, тож усе переноситься однією кнопкою.",
+  "transfer.col.check": "Еталон",
   "transfer.col.device": "Пристрій",
   "transfer.col.targetNow": "{branch} зараз",
   "transfer.col.state": "Стан",
   "transfer.col.decision": "Рішення",
-  "transfer.why.new": "У {branch} такої перевірки ще немає",
-  "transfer.why.updated": "{branch} не змінювався з початку фічі",
+  "transfer.why.new": "У {branch} такого еталона ще немає",
+  "transfer.why.updated":
+    "У {branch} його не змінювали, відколи гілка {source} узяла його за основу",
   "transfer.why.image": "У {branch} змінено картинку",
   "transfer.why.settings": "Картинка та сама, у {branch} змінено налаштування",
   "transfer.why.unknownBase":
-    "Невідомо, з якого еталона {branch} починали зміну",
+    "Невідомо, який еталон {branch} гілка {source} брала за основу",
   "transfer.selectAll": "Вибрати всі",
   "transfer.selectScreen": "Вибрати {name}",
   "transfer.selected":
-    "Вибрано {selected} з {total} перевірок · налаштування переносяться разом з картинкою",
+    "Вибрано {selected} з {total} еталонів · налаштування переносяться разом з картинкою",
   "transfer.decideMore": {
     one: "Вирішіть ще {count} конфлікт",
     few: "Вирішіть ще {count} конфлікти",
@@ -1342,10 +1343,11 @@ export const uk: Messages = {
   "transfer.progress": "Переношу: {done} з {total}",
   "transfer.empty": "З {from} у {to} переносити нічого",
   "transfer.emptyHint":
-    "Переносяться лише перевірки, прийняті в гілці-джерелі, і кожна з них у цільовій гілці вже така сама.",
+    "Переносяться лише еталони, прийняті в гілці-джерелі, і кожен із них у цільовій гілці вже такий самий.",
   "transfer.conflict.title": "Конфлікт {index} з {count}",
   "transfer.conflict.base": "Спільна основа",
-  "transfer.conflict.baseSub": "Еталон {branch}, з якого фіча почала зміну",
+  "transfer.conflict.baseSub":
+    "Еталон {branch}, який гілка {source} узяла за основу",
   "transfer.conflict.baseUnknown": "Невідома",
   "transfer.conflict.changedSince": "Що змінилось відносно основи",
   "transfer.conflict.picture": "Картинка",
@@ -1357,7 +1359,7 @@ export const uk: Messages = {
   "transfer.conflict.takeSourceHelp":
     "Картинка, UI-дерево й налаштування {source}. Зміна, зроблена в {target}, зникне.",
   "transfer.conflict.keepTargetHelp":
-    "Еталон і налаштування {target} не зміняться. Зміна фічі для цієї перевірки не перенесеться.",
+    "Еталон і налаштування {target} не зміняться. Зміна з {source} для цього еталона не перенесеться.",
   "transfer.conflict.noCombine":
     "Об’єднати обидві зміни не можна: після переносу прожени тест у {target} і прийми результат.",
   "transfer.conflict.previous": "Попередній",
@@ -1371,11 +1373,11 @@ export const uk: Messages = {
   "transfer.done.conflicts":
     "змінились тим часом — не перенесено, відкрий перенос ще раз",
   "transfer.done.reason.missing-file":
-    "Немає файлу картинки еталона в гілці-джерелі. Прожени тест у {branch} і прийми перевірку.",
+    "Немає файлу картинки еталона в гілці-джерелі. Прожени тест у {branch} і прийми еталон ще раз.",
   "transfer.done.reason.write-failed":
     "Не вдалося зберегти. Спробуй перенести ще раз.",
-  "transfer.done.reason.not-found": "Цієї перевірки вже немає в гілці-джерелі.",
-  "transfer.done.whatMoved": "Що перенесено для кожної перевірки",
+  "transfer.done.reason.not-found": "Цього еталона вже немає в гілці-джерелі.",
+  "transfer.done.whatMoved": "Що перенесено з кожним еталоном",
   "transfer.done.part.picture": "картинка",
   "transfer.done.part.uiTree": "UI-дерево",
   "transfer.done.part.areas": "зони ігнорування",

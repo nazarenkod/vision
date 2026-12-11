@@ -1193,10 +1193,10 @@ export const en = {
   },
   "transfer.typedBranch": "Use “{branch}”",
   "transfer.unknownTarget":
-    "The project has no branch “{branch}” yet: baselines of the chosen checks will be created there.",
+    "The project has no branch “{branch}” yet: the chosen baselines will be created there.",
   "transfer.sameBranch": "The source and the target branch are the same.",
   "transfer.chooseBranches": "Choose both branches to see what will move.",
-  "transfer.loadFailed": "Could not load the checks to move",
+  "transfer.loadFailed": "Could not load the baselines to move",
   "transfer.state.new": "New",
   "transfer.state.updated": "Updated",
   "transfer.state.conflict": "Conflict",
@@ -1214,9 +1214,9 @@ export const en = {
     other: "{count} already the same: hidden",
   },
   "transfer.conflictsBanner": {
-    one: "{count} conflict: this check changed in {branch} after the feature started",
+    one: "{count} conflict: the baseline in {branch} changed after {source} took it as its base",
     other:
-      "{count} conflicts: these checks changed in {branch} after the feature started",
+      "{count} conflicts: the baselines in {branch} changed after {source} took them as its base",
   },
   "transfer.conflictsHelp":
     "Choose what to keep for each one or for all at once. The transfer waits until every conflict is decided.",
@@ -1225,23 +1225,23 @@ export const en = {
   "transfer.keepTarget": "Keep {branch}",
   "transfer.compare": "Compare",
   "transfer.noConflicts":
-    "No conflicts: {branch} has not changed these checks since the feature started, so they all move with one button.",
-  "transfer.col.check": "Check",
+    "No conflicts: {branch} has not changed these baselines since {source} took them as its base, so they all move with one button.",
+  "transfer.col.check": "Baseline",
   "transfer.col.device": "Device",
   "transfer.col.targetNow": "{branch} now",
   "transfer.col.state": "State",
   "transfer.col.decision": "Decision",
-  "transfer.why.new": "{branch} has no such check yet",
+  "transfer.why.new": "{branch} has no such baseline yet",
   "transfer.why.updated":
-    "{branch} has not changed it since the feature started",
+    "{branch} has not changed it since {source} took it as its base",
   "transfer.why.image": "The picture changed in {branch}",
   "transfer.why.settings": "Same picture, settings changed in {branch}",
   "transfer.why.unknownBase":
-    "Which {branch} baseline the feature started from is not known",
+    "Which {branch} baseline {source} took as its base is not known",
   "transfer.selectAll": "Choose all",
   "transfer.selectScreen": "Choose {name}",
   "transfer.selected":
-    "{selected} of {total} checks chosen · settings move with the picture",
+    "{selected} of {total} baselines chosen · settings move with the picture",
   "transfer.decideMore": {
     one: "Decide {count} more conflict",
     other: "Decide {count} more conflicts",
@@ -1251,10 +1251,11 @@ export const en = {
   "transfer.progress": "Moving: {done} of {total}",
   "transfer.empty": "Nothing to move from {from} into {to}",
   "transfer.emptyHint":
-    "Only checks accepted in the source branch move, and every one of them is already the same in the target.",
+    "Only baselines accepted in the source branch move, and every one of them is already the same in the target.",
   "transfer.conflict.title": "Conflict {index} of {count}",
   "transfer.conflict.base": "Common base",
-  "transfer.conflict.baseSub": "The {branch} baseline the feature started from",
+  "transfer.conflict.baseSub":
+    "The {branch} baseline {source} took as its base",
   "transfer.conflict.baseUnknown": "Not known",
   "transfer.conflict.changedSince": "What changed since the base",
   "transfer.conflict.picture": "Picture",
@@ -1266,7 +1267,7 @@ export const en = {
   "transfer.conflict.takeSourceHelp":
     "The picture, UI tree and settings of {source}. The change made in {target} is lost.",
   "transfer.conflict.keepTargetHelp":
-    "The baseline and settings of {target} stay. The feature's change of this check does not move.",
+    "The baseline and settings of {target} stay. The change from {source} to this baseline does not move.",
   "transfer.conflict.noCombine":
     "The two changes cannot be combined: after the transfer, run the test in {target} and accept the result.",
   "transfer.conflict.previous": "Previous",
@@ -1280,12 +1281,12 @@ export const en = {
   "transfer.done.conflicts":
     "changed meanwhile: not moved, open the transfer again",
   "transfer.done.reason.missing-file":
-    "The picture of the source baseline is missing. Run the test in {branch} and accept the check.",
+    "The picture of the source baseline is missing. Run the test in {branch} and accept the baseline again.",
   "transfer.done.reason.write-failed":
     "It could not be saved. Try the transfer again.",
   "transfer.done.reason.not-found":
-    "The check is no longer in the source branch.",
-  "transfer.done.whatMoved": "What moved with each check",
+    "The baseline is no longer in the source branch.",
+  "transfer.done.whatMoved": "What moved with each baseline",
   "transfer.done.part.picture": "picture",
   "transfer.done.part.uiTree": "UI tree",
   "transfer.done.part.areas": "ignore areas",

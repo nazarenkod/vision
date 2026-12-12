@@ -55,7 +55,10 @@ export class DecisionUndoService {
     if ('blocked' in plan) throw new ConflictException(plan.blocked);
 
     await this.prismaService.$transaction(async (tx) => {
-      for (const step of plan.steps) await this.apply(tx, step);
+      for (const step of plan.steps) {
+        if (step.kind === 'deleteBaselines') await this.leaveTrace(tx, step.ids, decision, now);
+        await this.apply(tx, step);
+      }
       await tx.reviewDecision.update({ where: { id: decisionId }, data: { undoneAt: now } });
     });
 
@@ -72,6 +75,43 @@ export class DecisionUndoService {
       }
     }
     return { undone: items.length };
+  }
+
+  /**
+   * Undo deletes the versions the approval added; the baseline history keeps
+   * who approved what and when, so an undone approval does not vanish (REQ-084-10,
+   * ADR-0032). In the undo's transaction: no trace without the undo, nor the other way.
+   */
+  private async leaveTrace(
+    tx: Prisma.TransactionClient,
+    baselineIds: string[],
+    decision: { id: string; userId: string | null },
+    now: Date
+  ): Promise<void> {
+    const baselines = await tx.baseline.findMany({
+      where: { id: { in: baselineIds } },
+      select: {
+        id: true,
+        testVariationId: true,
+        testRunId: true,
+        userId: true,
+        createdAt: true,
+        testRun: { select: { build: { select: { number: true } } } },
+      },
+    });
+    if (!baselines.length) return;
+    await tx.undoneApproval.createMany({
+      data: baselines.map((baseline) => ({
+        testVariationId: baseline.testVariationId,
+        baselineId: baseline.id,
+        testRunId: baseline.testRunId,
+        buildNumber: baseline.testRun?.build?.number ?? null,
+        approvedById: baseline.userId ?? decision.userId,
+        approvedAt: baseline.createdAt,
+        undoneAt: now,
+        decisionId: decision.id,
+      })),
+    });
   }
 
   private async journal(

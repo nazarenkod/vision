@@ -15,7 +15,9 @@
 
 Що вже є і що перевикористовуємо:
 - що порівнювалось, зміни елементів, правила з тим, що знайшли, — `UiTreeService.structure`
-  (той самий результат, що бачить людина в порівнянні, REQ-084-02);
+  (той самий результат, що бачить людина в порівнянні, REQ-084-02); лише списки `elements` і
+  `baselineElements` (усі елементи обох знімків, щоб вибрати правило кліком) замінено лічильниками:
+  це тисячі вузлів, а самі вузли асистент бере з дерева;
 - дерево вузол за вузлом — `inspectorTree` (062), зміни між деревами — `diffTrees` (002, 077);
 - тренд — наявний `GET /test-runs/:id/trend`, уже за `MixedGuard` (REQ-084-14): нового маршруту
   не треба;
@@ -49,6 +51,9 @@
 | `vision_tree` | `GET /debug/runs/:id/tree?side=&nodes=&full=`, `GET /debug/variations/:id/baselines/:baselineId/tree?against=&nodes=&full=` | 04, 05, 09, 20, 21 |
 | `vision_trend` | `GET /test-runs/:id/trend` | 14 |
 
+Інструменти, що приймають еталон, беруть і посилання на порівняння: еталон тоді — той, з яким
+порівняно прогін (його `variationId`).
+
 ## Компоненти
 
 | Компонент | Шлях | Роль |
@@ -57,13 +62,15 @@
 | Сервіс | `backend/src/debug/debug.service.ts` | вантажить прогін, варіацію, версії, сліди скасувань, файли дерев; кличе чисті функції |
 | Зведення прогону | `backend/src/debug/run-summary.ts` | `runSummary`: назва, теги, профіль, гілка, збірка, статус, розбіжність, поріг, пікселі, з якою версією еталона порівняно (за `baselineName`), чи є дерева |
 | Хронологія | `backend/src/debug/baseline-history.ts` | `baselineHistory(versions, undone)`: версії й скасовані прийняття за часом від нового, спосіб (`approved`/`transferred`/`undone`), чинна — перша нескасована; видалений прогін чи людина → `null` |
-| Чинний еталон | `backend/src/debug/baseline-now.ts` | `baselineNow`: остання версія + правила трьома групами (проєкту, перевірки, екрана — як їх складає `comparison-inputs.ts`), зони, коментар, фіча |
+| Чинний еталон | `backend/src/debug/baseline-now.ts` | `baselineNow`: поточний запис історії + правила двома групами, як їх показує порівняння: `screen` (перевірки, зокрема старі правила варіацій, `UiTreeService.checkRules`) і `project`; зони, коментар, фіча |
 | Дерево | `backend/src/debug/tree-view.ts` | `treeView(tree, other, { nodes, full })`: без уточнень — кількість вузлів і `diffTrees(other, tree, 500)` з `truncated`; `nodes` — вузли за ключем, селектором (`findBySelector`) чи текстом; `full` — `inspectorTree` |
-| Пошук | `backend/src/debug/find-checks.ts` | `findQuery` (умови пошуку з фільтрів) і `foundChecks` (обрізання до 50, `more`) |
-| Слід скасування | `backend/src/test-runs/decision-undo.service.ts` | перед кроком `deleteBaselines` пише `UndoneApproval` з видалених рядків `Baseline` у тій самій транзакції |
-| Схема | `backend/prisma/schema.prisma`, `prisma/migrations/2026121…_add_undone_approval/` | нова таблиця `UndoneApproval` |
+| Пошук | `backend/src/debug/find-checks.ts` | `findWhere` (умови пошуку з фільтрів) і `foundChecks` (обрізання до 50, `more`) |
+| Люди | `backend/src/debug/people.ts` | `personOf`: лише ім'я та id (REQ-084-18) |
+| Слід скасування | `backend/src/test-runs/decision-undo.service.ts` | перед кроком `deleteBaselines` пише `UndoneApproval` з видалених рядків `Baseline` у тій самій транзакції; тести — у `decision-undo.spec.ts` |
+| Схема | `backend/prisma/schema.prisma`, `backend/prisma/migrations/20261212120000_add_undone_approval/` | нова таблиця `UndoneApproval` |
 | CLI/MCP | `frontend/public/cli/vision.py` | `parse_ref`, нові інструменти, блоки `image`, id прогону в `describe` |
 | Тести CLI | `scripts/tests/test_vision_cli.py` | `FakeVision` віддає нові маршрути |
+| E2E | `backend/test/debug.e2e-spec.ts` | справжня база: прийняти, прийняти й скасувати, прочитати ключем API; чужий ключ — 404 |
 | Документація | `docs/architecture/api.md`, `data-model.md`, `backend/AGENTS.md`, `DEMO.md` | маршрути, таблиця, модуль, інструменти MCP |
 
 ## Дані
@@ -121,7 +128,7 @@ sequenceDiagram
 | Дерево до 10 МиБ переповнює контекст асистента | без уточнень — лише кількість вузлів і зміни (до 500, `truncated`); вузли — за назвою; усе — лише з `full=1` (REQ-084-04, 20, 21) |
 | Знімок телефона ~1–3 МБ як картинка в контексті | `vision_images` віддає лише названі знімки; за замовчуванням — мініатюри (`imageThumbnailName`, `diffThumbnailName`), повний розмір — на прохання |
 | Новий маршрут відкриває дані без перевірки доступу | `project-access.routes.spec.ts` падає на маршруті без позначки; тести відмови для чужого проєкту й чужої версії |
-| Undo з новим записом ламає відновлення | запис у тій самій транзакції; `decision-undo.spec.ts` (стан до approve = після undo) лишається зеленим, новий тест — що слід записано |
+| Undo з новим записом ламає відновлення | запис у тій самій транзакції; `decision-undo.spec.ts` (стан до approve = після undo) лишається зеленим, нові тести — що слід записано і що відмова в Undo сліду не лишає |
 | `ILIKE` за назвою без індексу на великих проєктах | лише проєкти людини, `take: 51`; SC-084-03 перевіряємо на копії проду |
 | Хтось додасть у `debug` маршрут, що пише | тест модуля: у контролері лише `GET` (REQ-084-17) |
 
@@ -138,13 +145,13 @@ sequenceDiagram
 | REQ-084-07 | `backend/src/debug/baseline-now.spec.ts › says there is no baseline before the first approval` |
 | REQ-084-08 | `backend/src/debug/baseline-history.spec.ts › lists versions newest first with who, how, build and run` |
 | REQ-084-09 | `backend/src/debug/tree-view.spec.ts › compares two baseline versions element by element` |
-| REQ-084-10 | `backend/src/debug/baseline-history.spec.ts › puts undone approvals in time order, marked and never current`; `backend/src/test-runs/decision-undo.service.spec.ts › leaves a trace of the undone approval` |
+| REQ-084-10 | `backend/src/debug/baseline-history.spec.ts › puts undone approvals in time order, marked and never current`; `backend/src/test-runs/decision-undo.spec.ts › leaves a trace of the undone approval` |
 | REQ-084-11 | `backend/src/debug/find-checks.spec.ts › finds checks by part of the name in the person's projects only` |
 | REQ-084-12 | `backend/src/debug/find-checks.spec.ts › returns the first 50 and says there are more` |
 | REQ-084-13 | `scripts/tests/test_vision_cli.py › test_parse_ref_understands_interface_links` |
 | REQ-084-14 | `scripts/tests/test_vision_cli.py › test_mcp_trend_reads_the_run_trend` |
 | REQ-084-15 | `backend/test/debug.e2e-spec.ts › reads a run, baseline and history with an API key` |
-| REQ-084-16 | `backend/src/projects/project-access.routes.spec.ts › …`; `backend/test/debug.e2e-spec.ts › refuses a project the key owner has no access to` |
+| REQ-084-16 | `backend/src/projects/project-access.routes.spec.ts › answers not found on every route of a project without access`; `backend/test/debug.e2e-spec.ts › refuses a project the key owner has no access to` |
 | REQ-084-17 | `backend/src/debug/debug.controller.spec.ts › has only routes that read` |
 | REQ-084-18 | `backend/src/debug/baseline-history.spec.ts › names people by name and id only` |
 | REQ-084-19 | `backend/src/debug/debug.service.spec.ts › says what was not found` |

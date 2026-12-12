@@ -183,6 +183,26 @@ model Baseline {
   @@index([sourceBaselineId])
 }
 
+// An approval someone undid (084, ADR-0032): Undo deletes the Baseline row, this
+// is its trace in the baseline history. No foreign keys, like ReviewDecision: runs,
+// builds and users are deleted freely and the trace must outlive them.
+model UndoneApproval {
+  id              String   @id @default(uuid())
+  testVariationId String
+  // the Baseline row the undo deleted
+  baselineId      String
+  testRunId       String?
+  buildNumber     Int?
+  approvedById    String?
+  // the deleted Baseline's createdAt
+  approvedAt      DateTime
+  undoneAt        DateTime @default(now())
+  decisionId      String
+
+  // the baseline history reads them by variation
+  @@index([testVariationId])
+}
+
 model User {
   id        String     @id @default(uuid())
   email     String     @unique

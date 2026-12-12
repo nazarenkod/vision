@@ -26,6 +26,22 @@ XML = ('<?xml version="1.0" encoding="UTF-8"?><hierarchy rotation="0"><node clas
        'resource-id="com.bank.app:id/btn_pay" text="Pay" bounds="[42,2200][1038,2326]"/></hierarchy>')
 
 
+RUN = "11111111-2222-4333-8444-555555555555"
+VARIATION = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+VERSION_ID = "99999999-8888-4777-8666-555555555555"
+DEBUG_RUN = {
+    "id": RUN, "name": "Payment", "status": "unresolved", "diffPercent": 1.5, "variationId": VARIATION,
+    "imageName": "image.png", "imageThumbnailName": "image.thumb.png", "baselineName": "baseline.png",
+    "diffName": "diff.png", "diffThumbnailName": None,
+    "fileSignatures": {"image.png": "s1", "image.thumb.png": "s2", "baseline.png": "s3", "diff.png": "s4"},
+}
+DEBUG_HISTORY = {"variationId": VARIATION, "entries": [
+    {"kind": "undone", "baselineId": "gone", "baselineName": None},
+    {"kind": "approved", "current": True, "baselineId": VERSION_ID, "baselineName": "v1.png",
+     "fileSignatures": {"v1.png": "s5"}},
+]}
+
+
 def load_cli():
     spec = importlib.util.spec_from_file_location("vision_cli", CLI)
     module = importlib.util.module_from_spec(spec)
@@ -52,6 +68,17 @@ class FakeVision(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length)) if length else None
         FakeVision.requests.append({"method": method, "path": self.path, "body": body,
                                     "apiKey": self.headers.get("apiKey")})
+        if self.path.startswith("/images/"):
+            # pictures go by their signature, not the key (043)
+            name, _, sig = self.path[len("/images/"):].partition("?sig=")
+            if DEBUG_RUN["fileSignatures"].get(name, "s5" if name == "v1.png" else None) != sig:
+                return self.reply({"message": "not found"}, 404)
+            data = PNG + name.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            return self.wfile.write(data)
         if self.headers.get("apiKey") != "KEY":
             return self.reply({"message": "Unauthorized"}, 401)
         if method == "POST" and self.path == "/builds":
@@ -76,6 +103,23 @@ class FakeVision(BaseHTTPRequestHandler):
             return self.reply({"hasUiTree": True,
                                "invisible": [{"element": 'Button "Pay"', "before": "default", "after": "disabled"}],
                                "regions": [{"element": "BottomNavigationView (id/bottom_nav)"}]})
+        path = self.path.split("?")[0]
+        if path == f"/debug/runs/{RUN}":
+            return self.reply(DEBUG_RUN)
+        if path == f"/debug/runs/{RUN}/tree":
+            return self.reply({"present": True, "nodeCount": 12, "changes": []})
+        if path == f"/debug/variations/{VARIATION}/history":
+            return self.reply(DEBUG_HISTORY)
+        if path == f"/debug/variations/{VARIATION}/baseline":
+            return self.reply({"variationId": VARIATION, "hasBaseline": True})
+        if path == f"/debug/variations/{VARIATION}/baselines/{VERSION_ID}/tree":
+            return self.reply({"present": True, "againstId": None})
+        if path == "/debug/find":
+            return self.reply({"checks": [{"variationId": VARIATION}], "more": False})
+        if path == f"/test-runs/{RUN}/trend":
+            return self.reply([{"id": RUN, "buildNumber": 3, "status": "unresolved", "diffPercent": 1.5}])
+        if path.startswith("/debug/"):
+            return self.reply({"message": "No check run " + path.rsplit("/", 1)[-1]}, 404)
         return self.reply({"message": "not found"}, 404)
 
     def do_GET(self):
@@ -282,13 +326,99 @@ class VisionCliTest(unittest.TestCase):
         self.assertEqual(replies[1]["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(replies[1]["result"]["serverInfo"]["name"], "vision")
         self.assertEqual([t["name"] for t in replies[2]["result"]["tools"]],
-                         ["vision_check", "vision_devices", "vision_session"])
+                         ["vision_check", "vision_find", "vision_run", "vision_images", "vision_baseline",
+                          "vision_baseline_history", "vision_tree", "vision_trend", "vision_devices", "vision_session"])
         check = replies[3]["result"]
         self.assertFalse(check["isError"])
         self.assertIn("Status: differs from the baseline", check["content"][0]["text"])
         self.assertIn("emulator-5554", replies[4]["result"]["content"][0]["text"])
         self.assertTrue(replies[5]["result"]["isError"])
         self.assertEqual(replies[6]["error"]["code"], -32601)
+
+
+    def mcp(self, *calls):
+        messages = [{"jsonrpc": "2.0", "id": i + 1, "method": "tools/call", "params": {"name": name, "arguments": args}}
+                    for i, (name, args) in enumerate(calls)]
+        stdin = io.StringIO("\n".join(json.dumps(m) for m in messages) + "\n")
+        stdout = io.StringIO()
+        self.cli.mcp_serve(stdin, stdout)
+        replies = {r["id"]: r["result"] for r in map(json.loads, stdout.getvalue().splitlines())}
+        return [replies[i + 1] for i in range(len(calls))]
+
+    def test_parse_ref_understands_interface_links(self):
+        link = f"https://vision.bank/{VARIATION}?buildId=b4d1e2f3-0000-4000-8000-000000000000&testId={RUN.upper()}"
+        self.assertEqual(self.cli.parse_ref(link), ("run", RUN))
+        self.assertEqual(self.cli.parse_ref(f"https://vision.bank/variations/details/{VARIATION}"), ("variation", VARIATION))
+        self.assertEqual(self.cli.parse_ref(f"  {RUN} "), (None, RUN))
+        with self.assertRaises(self.cli.VisionError):
+            self.cli.parse_ref("Payment")
+
+        self.configure()
+        # a history link opens that baseline; a comparison link the baseline its run was compared with
+        history, through_run, wrong = self.mcp(
+            ("vision_baseline_history", {"baseline": f"https://vision.bank/variations/details/{VARIATION}"}),
+            ("vision_baseline", {"baseline": link}),
+            ("vision_run", {"run": f"https://vision.bank/variations/details/{VARIATION}"}),
+        )
+        self.assertEqual(json.loads(history["content"][0]["text"])["entries"][0]["kind"], "undone")
+        self.assertEqual(json.loads(through_run["content"][0]["text"])["variationId"], VARIATION)
+        self.assertTrue(wrong["isError"])
+
+    def test_mcp_reads_runs_baselines_and_trees(self):
+        self.configure()
+        tools = [t["name"] for t in self.cli.MCP_TOOLS]
+        for name in ("vision_find", "vision_run", "vision_images", "vision_baseline",
+                     "vision_baseline_history", "vision_tree", "vision_trend"):
+            self.assertIn(name, tools)
+        found, run, tree, version_tree, missing = self.mcp(
+            ("vision_find", {"name": "Pay ment", "os": "iOS"}),
+            ("vision_run", {"run": RUN}),
+            ("vision_tree", {"run": RUN, "side": "baseline", "nodes": ["text:/a, b/", "id:title"]}),
+            ("vision_tree", {"baseline": VARIATION, "baseline_version": VERSION_ID, "full": True}),
+            ("vision_run", {"run": "00000000-0000-4000-8000-000000000000"}),
+        )
+        self.assertEqual(json.loads(found["content"][0]["text"])["checks"][0]["variationId"], VARIATION)
+        self.assertEqual(json.loads(run["content"][0]["text"])["diffPercent"], 1.5)
+        self.assertEqual(json.loads(tree["content"][0]["text"])["nodeCount"], 12)
+        self.assertFalse(version_tree["isError"])
+        self.assertTrue(missing["isError"])
+        self.assertIn("No check run", missing["content"][0]["text"])  # what was not found (REQ-084-19)
+        paths = [r["path"] for r in FakeVision.requests if r["path"].startswith(("/debug/", "/test-runs/"))]
+        self.assertIn("/debug/find?name=Pay+ment&os=iOS", paths)
+        self.assertIn(f"/debug/runs/{RUN}/tree?side=baseline&nodes=text%3A%2Fa%2C+b%2F%0Aid%3Atitle", paths)
+        self.assertIn(f"/debug/variations/{VARIATION}/baselines/{VERSION_ID}/tree?full=1", paths)
+        # reading only: no request that writes (REQ-084-17)
+        self.assertEqual({r["method"] for r in FakeVision.requests}, {"GET"})
+
+    def test_mcp_images_come_as_image_blocks(self):
+        self.configure()
+        thumbs, full, version, undone = self.mcp(
+            ("vision_images", {"run": RUN}),
+            ("vision_images", {"run": RUN, "which": ["current"], "full": True}),
+            ("vision_images", {"baseline": VARIATION, "baseline_version": VERSION_ID}),
+            ("vision_images", {"baseline": VARIATION, "baseline_version": "gone"}),
+        )
+        pictures = [b for b in thumbs["content"] if b["type"] == "image"]
+        self.assertEqual([b["mimeType"] for b in pictures], ["image/png"] * 3)
+        # thumbnails unless the full size is asked; a missing thumbnail falls back to the picture
+        self.assertEqual([base64.b64decode(b["data"])[len(PNG):] for b in pictures],
+                         [b"image.thumb.png", b"baseline.png", b"diff.png"])
+        self.assertEqual(base64.b64decode(full["content"][1]["data"])[len(PNG):], b"image.png")
+        self.assertEqual(base64.b64decode(version["content"][1]["data"])[len(PNG):], b"v1.png")
+        self.assertIn("no picture", undone["content"][0]["text"])
+
+    def test_mcp_trend_reads_the_run_trend(self):
+        self.configure()
+        (trend,) = self.mcp(("vision_trend", {"run": f"http://vision/p?testId={RUN}"}))
+        self.assertEqual(json.loads(trend["content"][0]["text"])[0]["buildNumber"], 3)
+
+    def test_check_names_the_run_to_start_reading_from(self):
+        self.configure()
+        png = self.files / "screen.png"
+        png.write_bytes(PNG)
+        code, out, err = self.run_cli("check", "Payment", "--png", str(png))
+        self.assertEqual(code, 0, err)
+        self.assertIn("Run id: run-1", out)
 
 
 if __name__ == "__main__":

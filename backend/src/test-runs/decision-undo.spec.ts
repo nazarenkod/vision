@@ -10,7 +10,13 @@ import { TestVariationsService } from '../test-variations/test-variations.servic
 // round trip below stops matching (ADR-0014).
 type Row = Record<string, any>;
 function memoryDb() {
-  let tables: Record<string, Row[]> = { testRun: [], testVariation: [], baseline: [], reviewDecision: [] };
+  let tables: Record<string, Row[]> = {
+    testRun: [],
+    testVariation: [],
+    baseline: [],
+    reviewDecision: [],
+    undoneApproval: [],
+  };
   let seq = 0;
   const id = (prefix: string) => `${prefix}-${++seq}`;
   const byId = (table: string, key: string) => tables[table].find((row) => row.id === key);
@@ -47,6 +53,7 @@ function memoryDb() {
         testVariationId: v.id,
         testRunId: create.testRun?.connect?.id ?? null,
         userId: create.user?.connect?.id ?? null,
+        createdAt: new Date(),
       });
     }
     return v;
@@ -90,8 +97,18 @@ function memoryDb() {
       },
     },
     baseline: {
+      findMany: async ({ where }: Row) =>
+        tables.baseline
+          .filter((b) => where.id.in.includes(b.id))
+          .map((b) => ({ ...b, testRun: b.testRunId ? { build: { number: 7 } } : null })),
       deleteMany: async ({ where }: Row) => {
         tables.baseline = tables.baseline.filter((b) => !where.id.in.includes(b.id));
+      },
+    },
+    undoneApproval: {
+      createMany: async ({ data }: Row) => {
+        tables.undoneApproval.push(...data.map((row: Row) => ({ id: id('undone'), ...row })));
+        return { count: data.length };
       },
     },
     reviewDecision: {
@@ -114,7 +131,8 @@ function memoryDb() {
         throw error;
       }
     },
-    dump: () => JSON.parse(JSON.stringify({ ...tables, reviewDecision: [] })),
+    // the journal and the traces of undone approvals are records of what happened, not state
+    dump: () => JSON.parse(JSON.stringify({ ...tables, reviewDecision: [], undoneApproval: [] })),
     tables: () => tables,
   };
   return db;
@@ -228,6 +246,40 @@ describe('decision undo', () => {
     expect(eventsGateway.testRunUpdated).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: 'on-main', status: TestStatus.unresolved })
     );
+  });
+
+  // REQ-084-10, ADR-0032
+  it('leaves a trace of the undone approval', async () => {
+    const { db, service, run } = setup();
+    run('on-main', 'main');
+    const now = new Date();
+    const { decisionId } = await service.approve(['on-main'], false, 'anna');
+    const added = db.tables().baseline.find((b: Row) => b.testRunId === 'on-main');
+
+    await service.undo(decisionId, 'anna', now);
+
+    expect(db.tables().undoneApproval).toEqual([
+      expect.objectContaining({
+        testVariationId: 'main-variation',
+        baselineId: added.id,
+        testRunId: 'on-main',
+        buildNumber: 7,
+        approvedById: 'anna',
+        approvedAt: added.createdAt,
+        undoneAt: now,
+        decisionId,
+      }),
+    ]);
+  });
+
+  it('leaves no trace when the undo is refused', async () => {
+    const { db, service, run } = setup();
+    run('on-main', 'main');
+    const { decisionId } = await service.approve(['on-main'], false, 'anna');
+    db.tables().testRun.find((r: Row) => r.id === 'on-main').status = TestStatus.failed;
+
+    await expect(service.undo(decisionId, 'anna')).rejects.toBeInstanceOf(ConflictException);
+    expect(db.tables().undoneApproval).toEqual([]);
   });
 
   it('restores a rejected screenshot', async () => {

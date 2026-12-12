@@ -9,6 +9,7 @@ import { AiController } from '../ai/ai.controller';
 import { AnalyticsController } from '../analytics/analytics.controller';
 import { BackupsController } from '../backups/backups.controller';
 import { BuildsController } from '../builds/builds.controller';
+import { DebugController } from '../debug/debug.controller';
 import { OllamaController } from '../compare/libs/vlm/providers/ollama/ollama.controller';
 import { HealthController } from '../health/health.controller';
 import { ReportsController } from '../reports/reports.controller';
@@ -27,6 +28,7 @@ const CONTROLLERS: Type[] = [
   AnalyticsController,
   BackupsController,
   BuildsController,
+  DebugController,
   HealthController,
   OllamaController,
   ProjectsController,

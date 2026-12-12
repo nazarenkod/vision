@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Статус | Draft |
+| Статус | Approved |
 | Власник | Дмитро Назаренко |
 | Оновлено | 2026-12-12 |
-| Дизайн | з'являється після `Approved` |
+| Дизайн | [design.md](design.md), [tasks.md](tasks.md) |
 | Пов'язане | доповнює [009](../009-manual-checks-cli-mcp/spec.md) REQ-009-06 (MCP-сервер CLI): додає дії, що лише читають; ті самі дані, що в порівнянні ([030](../030-whats-compared/spec.md), [062](../062-ui-tree-inspector/spec.md)), у тренді ([046](../046-design-review-refresh/spec.md)) та в історії еталона ([075](../075-baseline-history-delete/spec.md), [081](../081-baseline-history-tree/spec.md)), з переносом між гілками ([083](../083-baseline-transfer-between-branches/spec.md)); доступ — як у [042](../042-project-access/spec.md); захищені знімки — [043](../043-protected-images/spec.md); секрети — правило 7 ([AGENTS.md](../../../AGENTS.md)) |
 
 ## Контекст і проблема

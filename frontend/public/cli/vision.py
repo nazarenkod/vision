@@ -14,7 +14,8 @@ accessibility issues, and a link to the review page.
     python3 vision.py check "Payment" --png screen.png --xml screen.xml
     python3 vision.py start && ... check ... && python3 vision.py finish   # many checks, one build
 
-    python3 vision.py mcp                              # MCP server (stdio) for AI assistants
+    python3 vision.py mcp                              # MCP server (stdio) for AI assistants:
+                                                       # checks, and reading runs, baselines and their history
 
 Needs Python 3.8+ and nothing else; adb or Xcode only for those sources.
 The API key is on your profile page in Vision (editor role or higher).
@@ -31,6 +32,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -399,7 +401,121 @@ def describe(report):
 
     if result.get("url"):
         lines.append(f"Review: {result['url']}")
+    if result.get("id"):
+        # where an assistant starts reading the run (084)
+        lines.append(f"Run id: {result['id']}")
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- reading (084)
+
+
+UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+
+
+def parse_ref(value):
+    """A run or a baseline from what the person pasted: an id, or a link from the interface.
+
+    Returns (kind, id): kind is "run" for a comparison link (…?testId=…), "variation" for a
+    baseline history link (/variations/details/…), None for a bare id.
+    """
+    text = (value or "").strip()
+    found = re.search(r"[?&]testId=(" + UUID + ")", text)
+    if found:
+        return "run", found.group(1).lower()
+    found = re.search(r"/variations/details/(" + UUID + ")", text)
+    if found:
+        return "variation", found.group(1).lower()
+    if re.fullmatch(UUID, text):
+        return None, text.lower()
+    raise VisionError(f"Not an id or a Vision link: {text[:100]!r}")
+
+
+def run_id(value):
+    kind, ref = parse_ref(value)
+    if kind == "variation":
+        raise VisionError("That is a baseline history link; give a comparison link or a run id")
+    return ref
+
+
+def variation_id(conf, value):
+    """A baseline: from its history link or id, or the one a run was compared with."""
+    kind, ref = parse_ref(value)
+    if kind == "run":
+        variation = call(conf, "GET", f"/debug/runs/{ref}").get("variationId")
+        if not variation:
+            raise VisionError("That run has no baseline of its own (it was never approved)")
+        return variation
+    return ref
+
+
+def query(**params):
+    clean = {k: v for k, v in params.items() if v not in (None, "", False)}
+    return ("?" + urllib.parse.urlencode(clean)) if clean else ""
+
+
+def tree_query(arguments):
+    nodes = arguments.get("nodes")
+    if isinstance(nodes, list):
+        # one per line: a selector or a text may hold commas
+        nodes = "\n".join(str(node) for node in nodes)
+    return {"nodes": nodes, "full": "1" if arguments.get("full") else None}
+
+
+def fetch_image(conf, name, signatures):
+    """A stored picture by the signature the answer carried (043)."""
+    sig = (signatures or {}).get(name)
+    if not sig:
+        raise VisionError(f"No signature for {name}")
+    url = conf["api"] + "/images/" + urllib.parse.quote(name) + query(sig=sig)
+    request = urllib.request.Request(url, headers={"User-Agent": f"vision-cli/{VERSION}"})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        raise VisionError(f"Image {name} failed ({error.code})")
+    except urllib.error.URLError as error:
+        raise VisionError(f"Cannot reach {conf['api']}: {error.reason}")
+
+
+def run_pictures(run, which, full):
+    """File names of a run's pictures; thumbnails unless the full size is asked."""
+    names = {
+        "current": run.get("imageName") if full else (run.get("imageThumbnailName") or run.get("imageName")),
+        "baseline": run.get("baselineName"),
+        "diff": run.get("diffName") if full else (run.get("diffThumbnailName") or run.get("diffName")),
+    }
+    return [(side, names.get(side)) for side in which]
+
+
+def images(conf, arguments):
+    which = arguments.get("which") or ["current", "baseline", "diff"]
+    full = bool(arguments.get("full"))
+    blocks = []
+    if arguments.get("baseline_version"):
+        variation = variation_id(conf, arguments.get("baseline") or arguments.get("run") or "")
+        history = call(conf, "GET", f"/debug/variations/{variation}/history")
+        entry = next((e for e in history.get("entries") or [] if e.get("baselineId") == arguments["baseline_version"]), None)
+        if not entry:
+            raise VisionError(f"No version {arguments['baseline_version']} in that baseline's history")
+        if not entry.get("baselineName"):
+            return [{"type": "text", "text": "This version has no picture: Undo deleted it with the approval."}]
+        pictures, signatures = [("version", entry["baselineName"])], entry.get("fileSignatures")
+    else:
+        run = call(conf, "GET", f"/debug/runs/{run_id(arguments.get('run') or '')}")
+        pictures, signatures = run_pictures(run, which, full), run.get("fileSignatures")
+    for label, name in pictures:
+        if not name:
+            blocks.append({"type": "text", "text": f"{label}: none"})
+            continue
+        blocks.append({"type": "text", "text": f"{label}: {name}"})
+        data = fetch_image(conf, name, signatures)
+        blocks.append({"type": "image", "data": base64.b64encode(data).decode(), "mimeType": "image/png"})
+    return blocks
+
+
+def as_text(data):
+    return json.dumps(data, indent=1, ensure_ascii=False)
 
 
 # ---------------------------------------------------------------- MCP
@@ -424,6 +540,106 @@ MCP_TOOLS = [
                 "branch": {"type": "string", "description": "Branch to check against (default: manual)"},
             },
             "required": ["name"],
+        },
+    },
+    {
+        "name": "vision_find",
+        "description": "Find checks (a check on one device, OS and branch has one baseline) by part of the name, "
+                       "in the projects you can open. Returns each one's baseline id (variationId), whether it has a "
+                       "baseline and its last run. At most 50.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Part of the check name"},
+                "device": {"type": "string"},
+                "os": {"type": "string"},
+                "branch": {"type": "string", "description": "Exact branch name"},
+                "tags": {"type": "string"},
+                "project": {"type": "string", "description": "Project name or id"},
+            },
+            "required": ["name"],
+        },
+    },
+    {
+        "name": "vision_run",
+        "description": "Everything about one run of a check in a build: device, branch, build, status, difference "
+                       "and threshold, which baseline version it was compared with, what was compared, element "
+                       "changes, hidden changes, rules and what each found, ignored areas.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"run": {"type": "string", "description": "Run id or the comparison link from Vision"}},
+            "required": ["run"],
+        },
+    },
+    {
+        "name": "vision_images",
+        "description": "Pictures to look at: a run's screenshot, the baseline it was compared with and the "
+                       "difference (thumbnails unless full), or the picture of one version of a baseline.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "run": {"type": "string", "description": "Run id or comparison link"},
+                "which": {"type": "array", "items": {"type": "string", "enum": ["current", "baseline", "diff"]}},
+                "full": {"type": "boolean", "description": "Full size instead of thumbnails"},
+                "baseline": {"type": "string", "description": "Baseline id or history link, with baseline_version"},
+                "baseline_version": {"type": "string", "description": "A version id from vision_baseline_history"},
+            },
+        },
+    },
+    {
+        "name": "vision_baseline",
+        "description": "What a baseline holds now: picture, whether it has a UI tree, rules of the screen and the "
+                       "project, ignored areas, comment, feature, who approved it, when and from which run.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "baseline": {"type": "string",
+                             "description": "Baseline id (variationId), its history link, or a run id or comparison link"},
+            },
+            "required": ["baseline"],
+        },
+    },
+    {
+        "name": "vision_baseline_history",
+        "description": "How a baseline became what it is: every version newest first, with who approved it, when, "
+                       "how (approved from a run or transferred from a branch), the build and run, and the run's "
+                       "difference; approvals someone undid are listed too, marked undone.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "baseline": {"type": "string",
+                             "description": "Baseline id (variationId), its history link, or a run id or comparison link"},
+            },
+            "required": ["baseline"],
+        },
+    },
+    {
+        "name": "vision_tree",
+        "description": "A UI tree. By default only the node count and the element changes (from the baseline to the "
+                       "run, or from the version before), not the whole tree; name nodes to get just them; full for "
+                       "every node. For a run give run and side; for a baseline version give baseline and baseline_version.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "run": {"type": "string", "description": "Run id or comparison link"},
+                "side": {"type": "string", "enum": ["current", "baseline"], "description": "Default: current"},
+                "baseline": {"type": "string", "description": "Baseline id or history link"},
+                "baseline_version": {"type": "string", "description": "A version id from vision_baseline_history"},
+                "against": {"type": "string", "description": "Another version id to compare with (default: the one before)"},
+                "nodes": {"type": "array", "items": {"type": "string"},
+                          "description": "Element keys, selectors (id:, class:, text:, xpath:) or texts"},
+                "full": {"type": "boolean", "description": "Every node of the tree"},
+            },
+        },
+    },
+    {
+        "name": "vision_trend",
+        "description": "The last runs (up to 20) of the same check on the same device and branch, up to this one, "
+                       "oldest first: build, time, status, difference.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"run": {"type": "string", "description": "Run id or comparison link"}},
+            "required": ["run"],
         },
     },
     {
@@ -458,7 +674,36 @@ def mcp_call(name, arguments):
         conf = settings({"branch": arguments.get("branch")})
         shot = capture(arguments)
         return describe(check(conf, arguments["name"], shot, tags=arguments.get("tags")))
+    if name in READERS:
+        return READERS[name](settings(), arguments)
     raise VisionError(f"Unknown tool {name}")
+
+
+def read_tree(conf, arguments):
+    if arguments.get("baseline_version"):
+        variation = variation_id(conf, arguments.get("baseline") or arguments.get("run") or "")
+        path = f"/debug/variations/{variation}/baselines/{arguments['baseline_version']}/tree"
+        return as_text(call(conf, "GET", path + query(against=arguments.get("against"), **tree_query(arguments))))
+    if not arguments.get("run"):
+        raise VisionError("Give run (with side) or baseline with baseline_version")
+    path = f"/debug/runs/{run_id(arguments['run'])}/tree"
+    return as_text(call(conf, "GET", path + query(side=arguments.get("side"), **tree_query(arguments))))
+
+
+# read-only tools: nothing here approves, rejects or changes anything (REQ-084-17)
+READERS = {
+    "vision_find": lambda conf, a: as_text(call(conf, "GET", "/debug/find" + query(
+        name=a.get("name"), device=a.get("device"), os=a.get("os"), branch=a.get("branch"),
+        tags=a.get("tags"), project=a.get("project")))),
+    "vision_run": lambda conf, a: as_text(call(conf, "GET", f"/debug/runs/{run_id(a.get('run'))}")),
+    "vision_images": images,
+    "vision_baseline": lambda conf, a: as_text(
+        call(conf, "GET", f"/debug/variations/{variation_id(conf, a.get('baseline'))}/baseline")),
+    "vision_baseline_history": lambda conf, a: as_text(
+        call(conf, "GET", f"/debug/variations/{variation_id(conf, a.get('baseline'))}/history")),
+    "vision_tree": read_tree,
+    "vision_trend": lambda conf, a: as_text(call(conf, "GET", f"/test-runs/{run_id(a.get('run'))}/trend")),
+}
 
 
 def mcp_serve(stdin=sys.stdin, stdout=sys.stdout):
@@ -491,8 +736,10 @@ def mcp_serve(stdin=sys.stdin, stdout=sys.stdout):
         elif method == "tools/call":
             params = message.get("params") or {}
             try:
-                text = mcp_call(params.get("name"), params.get("arguments") or {})
-                result = {"content": [{"type": "text", "text": text}], "isError": False}
+                answer = mcp_call(params.get("name"), params.get("arguments") or {})
+                # a text, or ready content blocks (pictures come as image blocks)
+                content = answer if isinstance(answer, list) else [{"type": "text", "text": answer}]
+                result = {"content": content, "isError": False}
             except (VisionError, OSError, KeyError) as error:
                 result = {"content": [{"type": "text", "text": f"Error: {error}"}], "isError": True}
         else:

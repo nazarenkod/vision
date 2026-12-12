@@ -99,6 +99,20 @@ server error». CORS — лише для origin `APP_FRONTEND_URL`; Swagger (`/a
 Помилки: `409` — проблему саме зараз заводить хтось інший або її позначено як false positive;
 `400` — порушення немає в знімку, проблема ігнорується класом, Jira відмовила.
 
+## Розбір через MCP ([084](../specs/084-debug-through-mcp/spec.md))
+
+Лише читають (`GET`), вхід або ключ API (`MixedGuard`), доступ до проєкту — як усюди (042). Про людей —
+лише `{ id, name }`.
+
+| Метод і шлях | Призначення |
+|---|---|
+| `GET /debug/find?name=&device=&os=&branch=&tags=&project=` | перевірки за частиною назви в проєктах того, хто питає: `{ checks: [{ variationId, project, name, tags, device, os, browser, viewport, branch, featureName, hasBaseline, lastRun }], more }`, не більше 50 |
+| `GET /debug/runs/:id` | що прийшло на порівняння: назва, теги, профіль, гілка й гілка еталона, збірка, статус, `diffPercent`, `thresholdPercent`, `pixelsDifferent`, `baselineVersionId` (з якою версією історії порівняно), файли знімків і `structure` — як `GET /test-runs/:id/structure`, але `elements` і `baselineElements` замінено на `elementCount` і `baselineElementCount` |
+| `GET /debug/runs/:id/tree?side=current\|baseline&nodes=&full=1` | дерево прогону чи його еталона: без уточнень — `nodeCount` і зміни від еталона до прогону (до 500, `truncated`); `nodes` (по рядку: ключ, селектор чи текст) — лише ці вузли й `notFound`; `full=1` — усі вузли, як `GET /test-runs/:id/ui-tree`; `{ present: false }` без дерева |
+| `GET /debug/variations/:id/baseline` | чинний еталон: `hasBaseline`, знімок, `hasUiTree`, фіча, коментар, зони ігнорування, `version` (поточний запис історії) і правила `{ screen, project }` |
+| `GET /debug/variations/:id/history` | `{ variationId, entries }` від нового: `kind` (`approved`, `transferred`, `undone`), `current`, `at`, `baselineId`, `by`, `fromBranch`, `buildNumber`, `run` (`id`, поточний `status`, `diffPercent`), `runGone`, `baselineName`, `hasUiTree`, `undoneAt` |
+| `GET /debug/variations/:id/baselines/:baselineId/tree?against=&nodes=&full=1` | дерево версії: без уточнень — зміни від `against` (типово попередньої версії) до неї; версія чи `against` іншої варіації — 404 |
+
 ## Інше
 
 | Метод і шлях | Призначення |

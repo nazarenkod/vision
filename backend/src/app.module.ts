@@ -20,6 +20,7 @@ import { HealthController } from './health/health.controller';
 import { AiModule } from './ai/ai.module';
 import { BackupsModule } from './backups/backups.module';
 import { VisualBugsModule } from './visual-bugs/visual-bugs.module';
+import { DebugModule } from './debug/debug.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { VisualBugsModule } from './visual-bugs/visual-bugs.module';
     VisualBugsModule,
     AnalyticsModule,
     BackupsModule,
+    DebugModule,
   ],
   providers: [
     AppService,

@@ -38,6 +38,7 @@
 | `VisualBug` | баг, заведений з порівняння: перевірка (`checkName` + `customTags`), прогін і профіль пристрою, з якого заведено, ключ і посилання Jira, назва, позначки (`marks`, JSON у пікселях знімка), хто й коли. Без зовнішніх ключів ([025](../specs/025-bug-from-comparison/spec.md)) |
 | `ReportLink` | публічне посилання на звіт збірки: випадковий `token` (32 байти), збірка й проєкт, розділи (`sections`, JSON) і мова звіту, хто створив, `revokedAt`. Терміну дії немає: посилання працює, доки зберігається збірка. Без зовнішніх ключів: успадкований код видаляє збірки й людей ([031](../specs/031-build-overview/spec.md), [ADR-0022](../decisions/0022-public-report-links.md)) |
 | `ReviewDecision` | журнал Approve і Reject для Undo: хто, що (`kind`), стан кожного прогону до й після (`items`, JSON), коли скасовано (`undoneAt`). Без зовнішніх ключів; записи старші за 7 днів видаляються при наступному записі ([ADR-0014](../decisions/0014-undo-through-decision-journal.md)) |
+| `UndoneApproval` | слід скасованого прийняття в історії еталона: варіація, видалена версія (`baselineId`), прогін, номер збірки, хто й коли прийняв, коли скасовано, рішення. Пише Undo в тій самій транзакції; без зовнішніх ключів і не чиститься ([084](../specs/084-debug-through-mcp/spec.md), [ADR-0032](../decisions/0032-undone-approvals-leave-a-trace.md)) |
 
 ## Файли (`imageUploads` або S3)
 
@@ -79,3 +80,4 @@
 | `20261031120000_add_report_links` | `TestRun.decidedById`, `ReportLink` |
 | `20261105120000_add_user_api_key_ending` | `User.apiKeyEnding` |
 | `20261105130000_add_project_access` | `ProjectAccess`; кожному наявному — кожен наявний проєкт, раз |
+| `20261212120000_add_undone_approval` | `UndoneApproval` |

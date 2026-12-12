@@ -33,7 +33,12 @@ describe('baselineHistory', () => {
       ['v2', 'approved', false],
       ['v1', 'approved', false],
     ]);
-    expect(entries[0]).toMatchObject({ fromBranch: 'release', buildNumber: 30, run: { id: 'run-src' }, runGone: false });
+    expect(entries[0]).toMatchObject({
+      fromBranch: 'release',
+      buildNumber: 30,
+      run: { id: 'run-src' },
+      runGone: false,
+    });
     // the run was deleted with its build; the person too
     expect(entries[1]).toMatchObject({ run: null, runGone: true, by: null, buildNumber: null });
     expect(entries[2]).toMatchObject({

@@ -98,7 +98,8 @@ export class DebugService {
     const at = versions.findIndex((version) => version.id === baselineId);
     if (at < 0) throw new NotFoundException(`No version ${baselineId} in the history of baseline ${variationId}`);
     const other = against ? versions.find((version) => version.id === against) : versions[at + 1];
-    if (against && !other) throw new NotFoundException(`No version ${against} in the history of baseline ${variationId}`);
+    if (against && !other)
+      throw new NotFoundException(`No version ${against} in the history of baseline ${variationId}`);
     const [tree, otherTree] = await Promise.all([
       this.uiTreeService.load(versions[at].uiTreeName),
       this.uiTreeService.load(other?.uiTreeName ?? null),
@@ -180,7 +181,10 @@ export class DebugService {
       select: RUN_SELECT,
     });
     return baselineHistory(
-      versions.map((v) => ({ ...v, sourceRun: v.sourceBaselineId ? (sourceRun.get(v.sourceBaselineId) ?? null) : null })),
+      versions.map((v) => ({
+        ...v,
+        sourceRun: v.sourceBaselineId ? (sourceRun.get(v.sourceBaselineId) ?? null) : null,
+      })),
       undone.map((u) => ({
         ...u,
         approvedBy: people.find((p) => p.id === u.approvedById) ?? null,

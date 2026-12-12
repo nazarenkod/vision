@@ -114,14 +114,18 @@ describe('Debug through MCP (084)', () => {
     );
 
     const variation = second.testVariationId;
-    const baseline = await requestWithApiKey(app, 'get', `/debug/variations/${variation}/baseline`, anna.apiKey).expect(200);
+    const baseline = await requestWithApiKey(app, 'get', `/debug/variations/${variation}/baseline`, anna.apiKey).expect(
+      200
+    );
     expect(baseline.body).toMatchObject({
       hasBaseline: true,
       version: { kind: 'approved', current: true, run: { id: first.id }, by: { id: anna.id } },
     });
     expect(baseline.body.version.baselineId).toBe(run.body.baselineVersionId);
 
-    const history = await requestWithApiKey(app, 'get', `/debug/variations/${variation}/history`, anna.apiKey).expect(200);
+    const history = await requestWithApiKey(app, 'get', `/debug/variations/${variation}/history`, anna.apiKey).expect(
+      200
+    );
     expect(history.body.entries.map((e: { kind: string }) => e.kind)).toEqual(['undone', 'approved']);
     expect(history.body.entries[0]).toMatchObject({ run: { id: second.id }, by: { id: anna.id }, current: false });
     expect(JSON.stringify(history.body)).not.toContain(anna.email);

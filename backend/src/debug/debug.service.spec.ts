@@ -53,7 +53,9 @@ describe('DebugService', () => {
     expect(answer.structure).toMatchObject({ elementCount: 2, baselineElementCount: 1 });
     expect(answer.structure).not.toHaveProperty('elements');
     // the same structure as the comparison: computed from the run row itself
-    expect(uiTree.structure).toHaveBeenCalledWith(expect.objectContaining({ id: 'run-1', uiTreeName: 'current.json.gz' }));
+    expect(uiTree.structure).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'run-1', uiTreeName: 'current.json.gz' })
+    );
     expect(uiTree.structure.mock.calls[0][0]).not.toHaveProperty('build');
   });
 
@@ -104,9 +106,18 @@ describe('DebugService', () => {
           testRun: null,
         },
       ])
-      .mockResolvedValueOnce([{ id: 'src', testRun: { id: 'run-src', status: 'approved', diffPercent: 1, build: { number: 9 } } }]);
+      .mockResolvedValueOnce([
+        { id: 'src', testRun: { id: 'run-src', status: 'approved', diffPercent: 1, build: { number: 9 } } },
+      ]);
     prisma.undoneApproval.findMany.mockResolvedValue([
-      { baselineId: 'gone', testRunId: 'run-x', buildNumber: 4, approvedById: 'anna', approvedAt: new Date(3000), undoneAt: new Date(3001) },
+      {
+        baselineId: 'gone',
+        testRunId: 'run-x',
+        buildNumber: 4,
+        approvedById: 'anna',
+        approvedAt: new Date(3000),
+        undoneAt: new Date(3001),
+      },
     ]);
     prisma.user.findMany.mockResolvedValue([{ id: 'anna', firstName: 'Anna', lastName: null }]);
 

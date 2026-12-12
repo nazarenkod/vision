@@ -40,7 +40,9 @@ describe('treeView', () => {
       '<android.widget.TextView class="android.widget.TextView" resource-id="com.shop.app:id/promo" text="Sale" bounds="[0,1700][1080,1800]" />'
     );
     const result = view(treeView(newer, { before: older, after: newer }));
-    expect(result.changes).toEqual([expect.objectContaining({ kind: 'added', element: expect.stringContaining('Sale') })]);
+    expect(result.changes).toEqual([
+      expect.objectContaining({ kind: 'added', element: expect.stringContaining('Sale') }),
+    ]);
   });
 
   it('says how many changes it left out', () => {
@@ -67,7 +69,9 @@ describe('treeView', () => {
   it('returns only the nodes named by key, selector or text', () => {
     const tree = screen('Welcome back');
     const byKey = tree.nodes.find((n) => n.resourceId.endsWith('sign_in'))!.key;
-    const result = view(treeView(tree, { before: tree, after: tree }, { nodes: [byKey, 'id:welcome', 'nothing here', 'xpath:(('] }));
+    const result = view(
+      treeView(tree, { before: tree, after: tree }, { nodes: [byKey, 'id:welcome', 'nothing here', 'xpath:(('] })
+    );
     expect(result.nodes!.map((n) => n.id)).toEqual(['welcome', 'sign_in']);
     expect(result.changes).toBeUndefined();
     expect(result.notFound).toEqual([{ name: 'nothing here' }, { name: 'xpath:((', problem: 'selector' }]);

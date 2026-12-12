@@ -74,7 +74,9 @@ function namedNodes(tree: UiTree, names: string[]): Pick<Extract<TreeView, { pre
       found = (
         byKey.length
           ? byKey
-          : inspector.filter((node) => node.text.toLowerCase().includes(lower) || node.name.toLowerCase().includes(lower))
+          : inspector.filter(
+              (node) => node.text.toLowerCase().includes(lower) || node.name.toLowerCase().includes(lower)
+            )
       ).map((node) => node.index);
     }
     if (!found.length) notFound.push({ name });
